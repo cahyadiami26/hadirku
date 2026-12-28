@@ -1,48 +1,55 @@
 # Install domPDF secara Manual (tanpa Composer)
 
-HadirQu mencetak laporan PDF menggunakan domPDF. Karena instalasi tanpa
-Composer diminta, ikuti salah satu cara berikut.
+HadirQu mencetak laporan PDF menggunakan domPDF. Halaman `admin/print.php`
+memiliki **fallback cetak browser** (dialog Cetak → Simpan sebagai PDF), jadi
+tombol Cetak tetap berfungsi bahkan bila domPDF belum terpasang — namun untuk
+PDF otomatis, ikuti langkah berikut.
 
-## Cara A (unduh rilis, paling mudah)
+## Cara A (unduh rilis resmi — PALING DISARANKAN)
 
 1. Buka https://github.com/dompdf/dompdf/releases
-2. Unduh `dompdf-x.y.z.zip` (v2.x direkomendasikan).
-3. Ekstrak ke folder ini sehingga terbentuk struktur:
+2. Pilih versi sesuai PHP server Anda:
+   - PHP 7.1 – 8.0 → **dompdf 2.0.x** (contoh `dompdf_2.0.4.zip`)
+   - PHP 8.1+      → dompdf 3.x
+3. Unduh file **release zip** (bukan "Source code zip"!) — nama seperti
+   `dompdf_2.0.4.zip` dengan **asset zip di bawah tulisan release**.
+   > ⚠️ "Source code (zip)" TIDAK menyertakan folder `vendor/` → muncul
+   > error `Class "Dompdf\Dompdf" not found`.
+4. Ekstrak hingga terbentuk struktur (autoload.inc.php **langsung** di
+   dalam `lib/dompdf/`):
    ```
    lib/dompdf/
-     autoload.inc.php
+     autoload.inc.php   ← wajib ada
      src/
-     lib/
-     ...
+     lib/  (termasuk lib/fonts/)
+     vendor/  (termasuk vendor/autoload.php)
+     dompdf_config.inc.php (opsional)
    ```
-4. domPDF v2 butuh dependensi `php-font-lib` & `php-svg-lib`. Rilis zip resmi
-   sudah menyertakannya. Jika tidak, letakkan di:
-   ```
-   lib/dompdf/lib/php-font-lib/
-   lib/dompdf/lib/php-svg-lib/
-   ```
+   Jika hasil ekstrak justru membuat `lib/dompdf/dompdf-2.0.x/…`, pindahkan
+   seluruh isi folder dalamnya naik satu level ke `lib/dompdf/`.
+5. Pastikan permission folder berikut writable (755/765):
+   - `lib/dompdf/lib/fonts/` (cache font domPDF)
+   - `uploads/dompdf_cache/` (cache alternatif yang dipakai HadirQu — dibuat otomatis)
 
 ## Cara B (clone via git)
 
 ```
 cd lib
-git clone --depth 1 https://github.com/dompdf/dompdf.git dompdf
+git clone --depth 1 --branch 2.0.4 https://github.com/dompdf/dompdf.git dompdf
 cd dompdf && git submodule update --init --recursive
+composer install   # hanya jika composer tersedia; bila tidak, pakai Cara A
 ```
 
-## Verifikasi
+## Verifikasi / Diagnosa
 
-Pastikan ekstensi PHP berikut aktif: `dom` (php-xml), `mbstring`, `gd`,
-`zip`, `curl`. Tes dengan:
+Buka di browser:
 
-```php
-require_once __DIR__ . '/lib/dompdf/autoload.inc.php';
-use Dompdf\Dompdf;
-$dompdf = new Dompdf();
-$dompdf->loadHtml('<h1>Test</h1>');
-$dompdf->render();
-$dompdf->stream('test.pdf');
+```
+https://domain-anda/admin/print.php?debug=1
 ```
 
-> Catatan: File ini & struktur final disempurnakan pada batch implementasi
-> fitur Cetak PDF (Batch 6).
+Halaman diagnosa menampilkan: versi PHP, ekstensi wajib (`dom`, `mbstring`),
+path loader yang dicari (`autoload.inc.php` / `vendor/autoload.php`), dan
+apakah class `Dompdf\Dompdf` berhasil dimuat — beserta isi folder bila gagal.
+
+Ekstensi PHP wajib: `dom` (php-xml), `mbstring`; disarankan `gd`, `zip`.

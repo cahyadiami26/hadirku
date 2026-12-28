@@ -125,6 +125,20 @@ menunggu konfirmasi.
 
 ---
 
+## 🔧 Hotfix — Tombol Cetak PDF tidak berfungsi (walau domPDF diletakkan)
+- **Kegagalan umum yang kini ditangani** di `admin/print.php`:
+  - hanya mengenal satu struktur folder domPDF → kini mendeteksi 3 kandidat loader (`autoload.inc.php`, `vendor/autoload.php`, `dompdf/autoload.inc.php`);
+  - "Source code zip" (tanpa vendor) → `Class Dompdf not found` white screen → kini ditangkap try/catch + pesan jelas;
+  - logo di luar chroot default domPDF & cache font tidak writable → kini `chroot=ROOT_PATH`, `fontDir/fontCache/tempDir` diarahkan ke `uploads/dompdf_cache` (dibuat otomatis);
+  - PDF kini **stream inline** (tampil di tab, bukan paksa download).
+- **Fallback garantifungsi:** bila domPDF gagal/tidak ada → halaman HTML siap-cetak A4 + dialog cetak browser (Simpan sebagai PDF) — tombol Cetak selalu berfungsi.
+- **Diagnosa:** `admin/print.php?debug=1` menampilkan versi PHP, ekstensi (`dom`, `mbstring`), loader yang ditemukan, dan status class Dompdf.
+- `lib/dompdf/INSTALL.md` diperbarui: wajib **release zip** (bukan source zip!), pencocokan versi domPDF ↔ PHP (2.x untuk PHP 7.1–8.0, 3.x untuk 8.1+), struktur folder, permission.
+
+**Status:** Selesai & di-push.
+
+---
+
 ## ✅ Restyle UI v2 — mengikuti referensi `code.html` (Material-style)
 - [x] `assets/css/style.css` **ditulis ulang** dengan design tokens referensi: palet surface (#FCF8FF bg + ambient radial gradient, kartu putih border #C7C4D8), primary #3525CD / container #4F46E5, kontainer success/warning/info/error, radius 6–20px, font **Red Hat Text** (judul) + **Instrument Sans** (body) + **Red Hat Mono** (angka/jam). Semua class lama tetap didukung (card, stat, badge, btn, table.data, calendar, login, dll).
 - [x] `includes/header.php` dirombak: **sidebar bergrup** (Ringkasan / Organisasi / Laporan & Integrasi — sesuai peran) dengan **ikon Material Symbols**, sidebar footer avatar inisial + peran + tombol logout; **topbar baru** (brand fingerprint HADIRQU, judul halaman, chip nama group + **jam WIB live**, avatar).
