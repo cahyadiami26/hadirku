@@ -39,7 +39,8 @@ if (!function_exists('hq_nav_items')) {
             'presensi'  => ['label' => 'Catat Presensi', 'url' => BASE_URL . '/karyawan/presensi.php', 'icon' => '⊕'],
             'schedule'  => ['label' => 'Jadwal', 'url' => BASE_URL . '/karyawan/schedule.php', 'icon' => '▦'],
             'attendance'=> ['label' => 'Kehadiran', 'url' => BASE_URL . '/karyawan/attendance.php', 'icon' => '▤'],
-            'leave'     => ['label' => 'Ijin/Schedule', 'url' => BASE_URL . '/karyawan/leave.php', 'icon' => '✎'],
+            'leave'     => ['label' => 'Pengajuan', 'url' => BASE_URL . '/karyawan/leave.php', 'icon' => '✎'],
+            'approvals' => ['label' => 'Approval', 'url' => BASE_URL . '/karyawan/approvals.php', 'icon' => '✓'],
         ];
     }
 }

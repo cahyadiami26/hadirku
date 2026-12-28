@@ -68,7 +68,19 @@ menunggu konfirmasi.
 
 ---
 
-## ⏳ Batch 7 (berikutnya) — Karyawan PWA: kehadiran, jadwal calendar, presensi ponsel, ijin/approval
+## ✅ Batch 7 — Karyawan PWA: Kehadiran, Jadwal, Presensi Ponsel, Pengajuan & Approval
+- [x] `karyawan/attendance.php` — riwayat kehadiran + filter tanggal + link foto/GPS.
+- [x] `karyawan/schedule.php` — kalender jadwal pribadi (individu + divisi).
+- [x] `karyawan/presensi.php` — presensi ponsel: GPS (geofence check), selfie kamera depan, kompresi browser (canvas, kualitas = seting group), status terlambat vs jadwal + toleransi, arah masuk/pulang otomatis.
+- [x] `karyawan/leave.php` — pengajuan ijin/sakit/cuti/perubahan jadwal + riwayat.
+- [x] `karyawan/approvals.php` — approve/reject pengajuan bawahan (atasan_id) + catatan.
+- [x] `functions.php` — tambah helper `set_flash()`/`get_flash()`; CSS approval & kamera.
+
+**Status:** Selesai & di-push.
+
+---
+
+## ⏳ Batch 8 (berikutnya) — API endpoint (login + aksi untuk Android)
 - [ ] CRUD data Group (nama, alamat, telp, logo).
 - [ ] CRUD data Admin Group (username, password, nama, email, telp).
 - [ ] Lihat data Anggota group.

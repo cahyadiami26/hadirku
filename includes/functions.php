@@ -83,6 +83,24 @@ function valid_hwid(string $hwid): bool
 }
 
 /**
+ * Flash message (disimpan sekali di session, tampil sekali).
+ */
+function set_flash(string $type, string $msg): void
+{
+    $_SESSION['flash'] = ['type' => $type, 'msg' => $msg];
+}
+
+function get_flash(): ?array
+{
+    if (!empty($_SESSION['flash'])) {
+        $f = $_SESSION['flash'];
+        unset($_SESSION['flash']);
+        return $f;
+    }
+    return null;
+}
+
+/**
  * Upload file gambar (validasi tipe & ukuran), kembalikan nama file atau false.
  */
 function upload_image(array $file, string $destDir, int $maxSize, array $allowed, string $prefix = ''): string|false
