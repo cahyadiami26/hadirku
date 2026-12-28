@@ -1,0 +1,50 @@
+# PROGRESS — HadirQu
+
+Catatan progres pengerjaan per batch. Setiap batch dikerjakan lalu berhenti
+menunggu konfirmasi.
+
+---
+
+## ✅ Batch 1 — Fondasi & Dokumentasi
+- [x] `projects.md` — rancangan projek lengkap.
+- [x] `progress.md` — file ini.
+- [x] `README.md` — panduan penggunaan (awal).
+- [x] `database/install.sql` — skema database multi-group lengkap.
+- [x] `config/config.php` — konstanta & pengaturan global.
+- [x] `config/database.php` — koneksi MySQL (mysqli).
+- [x] `includes/functions.php` — helper umum.
+- [x] `includes/auth.php` — cek session/login per peran.
+- [x] `includes/header.php` / `footer.php` — template Web UI.
+- [x] `includes/activity_log.php` — pencatatan log aktivitas immutable.
+- [x] `assets/css/style.css` — style global clean/elegant.
+- [x] Struktur folder dasar.
+
+**Status:** Selesai. Menunggu konfirmasi untuk Batch 2.
+
+---
+
+## ✅ Batch 2 — Core & Auth
+- [x] `index.php` — portal login (tab peran: Karyawan/Admin/Superadmin).
+- [x] Proses login 3 peran (superadmin username, admin username, member nomor telepon + password).
+- [x] `logout.php` — logout + log aktivitas.
+- [x] `superadmin/index.php` — dashboard (statistik + aktivitas terbaru).
+- [x] `admin/index.php` — dashboard (profil group + statistik + aksi cepat).
+- [x] `karyawan/index.php` — dashboard (status presensi hari ini + jadwal + profil).
+- [x] Middleware `require_role()` / `require_auth()` aktif via `includes/auth.php`.
+- [x] `activity_log` dicatat pada login/logout.
+- [x] **Penyesuaian skema** (`install.sql`): tambah `members.password` (login karyawan, bcrypt), ubah username `admins` jadi unik global agar login tak ambigu.
+
+**Status:** Selesai. Menunggu konfirmasi untuk Batch 3.
+
+---
+
+## ⏳ Batch 3 (berikutnya) — Modul Superadmin
+- [ ] CRUD data Group (nama, alamat, telp, logo).
+- [ ] CRUD data Admin Group (username, password, nama, email, telp).
+- [ ] Lihat data Anggota group.
+- [ ] Rekap data group (harian/mingguan/bulanan/custom).
+- [ ] Seting kompresi image selfie (kualitas) → simpan ke `group_settings`.
+
+---
+
+## 📋 Batch 4+ — lihat `projects.md` bagian 8.

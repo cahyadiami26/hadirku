@@ -1,0 +1,2 @@
+# Folder uploads — berisi logo group (logos/) dan selfie presensi (selfies/).
+# Pastikan writable oleh web server: chmod 755 uploads uploads/logos uploads/selfies
