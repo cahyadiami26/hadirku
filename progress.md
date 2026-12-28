@@ -131,6 +131,10 @@ menunggu konfirmasi.
 - **Perbaikan:** handler dipisah — `save` (data group + toleransi + mode, hanya update kolom terkait) dan `save_geofence` (khusus geofence, tanpa validasi nama) + validasi lat/lng harus lengkap keduanya atau kosong keduanya.
 
 **Status:** Selesai & di-push.
+
+---
+
+## 🔧 Hotfix — Login superadmin gagal
 - **Penyebab:** seed hash bcrypt di `database/install.sql` (`$2y$10$92IXUNpkjO0r…`) ternyata hash dari password `'password'` (hash contoh yang umum di dokumentasi), **bukan** `'admin1234'` — diverifikasi secara komputasi (bcrypt).
 - **Perbaikan:**
   - `database/install.sql` — seed diganti hash `admin1234` yang benar (`$2y$10$llTsq/UlG7GJNdPi/fUJjOo7rnhx4/csrM0VfBmsrvEo453b4rPv6`).
