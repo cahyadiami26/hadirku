@@ -18,9 +18,13 @@
   });
 
   // Registrasi Service Worker (PWA) bila ada
+  // Derivasi root app dari URL manifest agar scope mencakup semua halaman.
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./assets/sw.js').catch(function () {});
+      var manifestLink = document.querySelector('link[rel="manifest"]');
+      if (!manifestLink) return;
+      var root = manifestLink.href.replace(/assets\/manifest\.webmanifest.*$/, '');
+      navigator.serviceWorker.register(root + 'sw.js').catch(function () {});
     });
   }
 

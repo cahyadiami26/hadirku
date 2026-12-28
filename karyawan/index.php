@@ -28,6 +28,11 @@ $scheduleToday = db_all(
 $r = db_row("SELECT COUNT(*) c FROM leave_requests WHERE member_id = ? AND status='pending'", 'i', [$mid]);
 $myPending = $r ? (int)$r['c'] : 0;
 
+// Pengajuan bawahan menunggu approval (jika saya atasan)
+$r2 = db_row("SELECT COUNT(*) c FROM leave_requests lr JOIN members m ON m.id = lr.member_id
+              WHERE lr.group_id = ? AND m.atasan_id = ? AND lr.status = 'pending'", 'ii', [$gid, $mid]);
+$approvalsPending = $r2 ? (int)$r2['c'] : 0;
+
 $pageTitle = 'Halo, ' . ($m['name'] ?? $u['name']);
 $active = 'dashboard';
 require_once __DIR__ . '/../includes/header.php';
@@ -48,6 +53,13 @@ require_once __DIR__ . '/../includes/header.php';
         <div class="value"><?= $myPending ?></div>
         <div class="sub">Pengajuan saya</div>
     </div>
+    <?php if ($approvalsPending > 0): ?>
+    <div class="stat amber">
+        <div class="label">Menunggu Approval</div>
+        <div class="value"><?= $approvalsPending ?></div>
+        <div class="sub"><a href="<?= e(BASE_URL) ?>/karyawan/approvals.php" style="color:inherit;">Proses sekarang →</a></div>
+    </div>
+    <?php endif; ?>
 </div>
 
 <div class="grid grid-2" style="margin-top:18px;">

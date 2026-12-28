@@ -88,8 +88,9 @@ Buka `http://domain-anda/index.php`.
 ```
 hadirku/
 ├── index.php            # Portal login (pilih peran)
+├── sw.js                # Service Worker (PWA)
 ├── config/              # config.php, database.php
-├── includes/            # functions, auth, header, footer, activity_log, bootstrap
+├── includes/            # functions, auth, header, footer, activity_log, rekap, notif, presence
 ├── assets/              # css, js, manifest, ikon PWA
 ├── lib/dompdf/          # library domPDF (manual)
 ├── uploads/             # logos/, selfies/
@@ -97,7 +98,7 @@ hadirku/
 ├── superadmin/          # modul superadmin
 ├── admin/               # modul admin group
 ├── karyawan/            # modul karyawan (PWA)
-├── api/                 # endpoint API (JSON)
+├── api/                 # endpoint API (JSON) + API.md
 ├── firmware/            # sketch ESP32 (ArduinoIDE)
 ├── projects.md          # rancangan projek
 ├── progress.md          # progres per batch
@@ -106,15 +107,55 @@ hadirku/
 
 ---
 
+## API (untuk Aplikasi Android / integrasi)
+
+Semua endpoint JSON, dokumentasi lengkap di **`api/API.md`**. Ringkas:
+
+| Endpoint | Metode | Fungsi |
+|---|---|---|
+| `/api/login.php` | POST | Login (superadmin: username; admin: username; karyawan: **no. telepon**) |
+| `/api/me.php` | GET | Profil dari token |
+| `/api/attendance.php` | GET/POST | Riwayat / catat presensi ponsel (GPS + selfie) |
+| `/api/schedule.php` | GET | Jadwal saya |
+| `/api/leave.php` | GET/POST | Pengajuan ijin/sakit/cuti/perubahan jadwal |
+| `/api/approvals.php` | GET/POST | Approval pengajuan bawahan |
+| `/api/rekap.php` | GET | Rekap kehadiran (admin/superadmin) |
+| `/api/terminal.php` | POST | **Endpoint ESP32** (`{hwid, rfid}`) |
+| `/api/logout.php` | POST | Cabut token |
+
+Autentikasi: header `Authorization: Bearer <token>` (berlaku 30 hari).
+
+---
+
 ## Terminal Presensi (ESP32)
 
-Lihat `firmware/presensi_terminal/presensi_terminal.ino`.
-- Atur **HWID** 4 digit hex di sketch.
-- Pertama kali (WiFi kosong) ESP32 masuk mode **AP** (`presensiterminal_<HWID>`).
-  Hubungkan & buka halaman konfigurasi untuk memasukkan SSID/Password WiFi.
-- Setelah tersimpan, ESP32 restart & konek ke WiFi, mengambil waktu **NTP**,
-  lalu setiap tap RFID mengirim `HWID + RFID` ke server.
+Lihat `firmware/hadirku_terminal/hadirku_terminal.ino` + panduan lengkap di `firmware/README.md`.
+- **Pinout tetap**: RC522 SS=GPIO5, RST=GPIO2, Buzzer=GPIO12, LED=GPIO13, BusyLED=GPIO14, LCD I2C 20x4 di 0x27.
+- Atur **HWID** 4 digit hex (atau biarkan kosong → otomatis dari MAC chip).
+- Pertama kali (WiFi kosong) ESP32 masuk mode **AP** `presensiterminal_<HWID>`
+  (pass `presensi123`) — konfigurasi via `http://192.168.4.1` (SSID WiFi, URL server, HWID, nama terminal).
+- Setelah tersimpan, ESP32 restart & konek ke WiFi, mengambil waktu **NTP** (WIB),
+  lalu setiap tap RFID mengirim `HWID + RFID` ke `/api/terminal.php`.
 - Admin mendaftarkan HWID tersebut ke group melalui menu **Terminal**.
+- Library: MFRC522, LiquidCrystal I2C, ArduinoJson.
+
+---
+
+## PWA (Progressive Web App)
+
+- Manifest: `assets/manifest.webmanifest` (nama, ikon 192/512, warna tema indigo).
+- Service Worker: `sw.js` (cache static, network-first untuk halaman; API & selfie tidak di-cache).
+- Instal di ponsel: buka aplikasi di Chrome → **Tambahkan ke layar utama**.
+
+---
+
+## Testing Manual (checklist)
+
+1. **Superadmin**: login → buat group (upload logo) → buat admin group → lihat anggota & rekap → set kompresi selfie global.
+2. **Admin**: login → daftarkan terminal (HWID) → set toleransi/mode/geofence → tambah shift + penugasan (individu/divisi) → tambah anggota (rfid1/rfid2, password) → ubah kartu (cek riwayat immutable) → set Fonnte + kirim pesan uji → rekap + cetak PDF (kop logo muncul).
+3. **Karyawan**: login dengan no. telepon → lihat jadwal calendar → presensi ponsel (GPS dalam radius + selfie → masuk/pulang, status terlambat sesuai toleransi) → pengajuan ijin → login sebagai atasan (yang diset sebagai atasan) → approve/reject → cek WhatsApp notif masuk.
+4. **Terminal ESP32**: konfigurasi WiFi via AP → daftarkan HWID → tap kartu terdaftar (LCD tampil nama + masuk/pulang, buzzer sesuai hasil) → tap kartu asing (3 beep, "Kartu tidak terdaftar").
+5. **Immutable log**: hapus anggota yang pernah diubah kartunya → riwayat `card_changes` tetap ada; data kehadiran lama tidak berubah oleh perubahan kartu.
 
 ---
 
@@ -122,18 +163,18 @@ Lihat `firmware/presensi_terminal/presensi_terminal.ino`.
 
 Lihat `progress.md` untuk status per batch.
 
-| Batch | Isi |
-|-------|-----|
-| 1 | Fondasi & dokumentasi (✅ selesai) |
-| 2 | Core & auth (login 3 peran, dashboard) |
-| 3 | Modul Superadmin |
-| 4 | Admin: terminal, toleransi, mode presensi, geofence, data group |
-| 5 | Admin: jadwal/shift, CRUD anggota, perubahan kartu, Fonnte |
-| 6 | Admin: rekap & cetak PDF, notif WhatsApp |
-| 7 | Dashboard Karyawan (PWA) |
-| 8 | API endpoint |
-| 9 | Firmware ESP32 |
-| 10 | PWA (service worker), testing, finalisasi |
+| Batch | Isi | Status |
+|-------|-----|--------|
+| 1 | Fondasi & dokumentasi | ✅ |
+| 2 | Core & auth (login 3 peran, dashboard) | ✅ |
+| 3 | Modul Superadmin | ✅ |
+| 4 | Admin: terminal, toleransi, mode presensi, geofence, data group | ✅ |
+| 5 | Admin: jadwal/shift, CRUD anggota, perubahan kartu, Fonnte | ✅ |
+| 6 | Admin: rekap & cetak PDF, notif WhatsApp | ✅ |
+| 7 | Dashboard Karyawan (PWA) | ✅ |
+| 8 | API endpoint | ✅ |
+| 9 | Firmware ESP32 | ✅ |
+| 10 | PWA (service worker, ikon), testing, finalisasi | ✅ |
 
 ---
 

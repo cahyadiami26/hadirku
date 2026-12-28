@@ -4,6 +4,9 @@
  * Semua endpoint API melewati file ini (bukan bootstrap web UI).
  */
 require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/activity_log.php'; // log_activity()
+require_once __DIR__ . '/../includes/notif.php';        // notify_* (Fonnte)
+require_once __DIR__ . '/../includes/presence.php';     // record_*_presence()
 
 // JSON + CORS (untuk aplikasi Android / PWA)
 header('Access-Control-Allow-Origin: *');

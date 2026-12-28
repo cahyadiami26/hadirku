@@ -102,7 +102,14 @@ menunggu konfirmasi.
 
 ---
 
-## ⏳ Batch 10 (berikutnya) — PWA (service worker, ikon), dashboard karyawan, README final
+## ✅ Batch 10 — PWA & Finalisasi
+- [x] `sw.js` (root) — service worker PWA: cache-first static, network-first halaman, API/uploads tidak di-cache; registrasi di `assets/js/app.js` (root app diderivasi dari URL manifest).
+- [x] Ikon PWA 192 & 512 (`assets/img/`).
+- [x] Dashboard karyawan: statistik approval bawahan menunggu (muncul bila saya atasan).
+- [x] `api/_bootstrap.php` kini memuat activity_log + notif + presence (perbaikan dependensi).
+- [x] README final: struktur, API, firmware, PWA, checklist testing manual, roadmap 10/10 ✅.
+
+**Status:** Selesai & di-push. **Semua 10 batch selesai.**
 - [ ] CRUD data Group (nama, alamat, telp, logo).
 - [ ] CRUD data Admin Group (username, password, nama, email, telp).
 - [ ] Lihat data Anggota group.
