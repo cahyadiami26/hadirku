@@ -32,7 +32,7 @@ define('LIB_PATH', ROOT_PATH . '/lib');
 // PRODUKSI: https://hardirqu.paduapps.web.id
 // APP_URL di-set eksplisit agar BASE_URL selalu benar walau di balik proxy/CDN.
 // Kosongkan ('') untuk deteksi otomatis — berguna saat development lokal.
-define('APP_URL', 'https://hardirqu.paduapps.web.id');
+define('APP_URL', 'https://hadirqu.paduapps.web.id');
 
 // Deteksi HTTPS mendukung: native HTTPS, reverse proxy (X-Forwarded-Proto), dan port 443.
 $__fwdProto = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '';
