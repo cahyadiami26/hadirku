@@ -185,6 +185,27 @@ function send_whatsapp(string $token, string $target, string $message): bool
 }
 
 /**
+ * Ambil global setting (level superadmin).
+ */
+function get_global(string $key, $default = null)
+{
+    $r = db_row("SELECT value FROM global_settings WHERE `key` = ?", 's', [$key]);
+    return $r ? $r['value'] : $default;
+}
+
+/**
+ * Set / update global setting.
+ */
+function set_global(string $key, $value): void
+{
+    db_query(
+        "INSERT INTO global_settings (`key`, value) VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE value = VALUES(value)",
+        'ss', [$key, (string) $value]
+    );
+}
+
+/**
  * Output JSON (untuk API).
  */
 function json_out($data, int $httpCode = 200): void

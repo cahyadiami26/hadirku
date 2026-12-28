@@ -280,6 +280,16 @@ CREATE TABLE `api_tokens` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ------------------------------------------------------------
+-- Global settings (seting level superadmin, mis. kompresi selfie)
+-- ------------------------------------------------------------
+CREATE TABLE `global_settings` (
+  `key`        VARCHAR(64) NOT NULL,
+  `value`      TEXT         NULL,
+  `updated_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ------------------------------------------------------------
 -- Seed: 1 superadmin awal (username: superadmin / pass: admin1234)
 -- Ganti password segera setelah login pertama.
 -- Hash bcrypt: password_hash('admin1234', PASSWORD_BCRYPT)
