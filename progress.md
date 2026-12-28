@@ -125,6 +125,19 @@ menunggu konfirmasi.
 
 ---
 
+## 🔧 Hotfix — Master Divisi/Bagian + perbaikan jadwal & kalendar
+- **Fitur baru: master Divisi/Bagian per group.**
+  - Tabel baru `divisions` (unik per group) di `install.sql` + `database/upgrade_1_divisions.sql` untuk DB yang sudah jalan (sekalian seed otomatis dari nilai `members.divisi` yang ada).
+  - Halaman baru `admin/divisions.php` (CRUD + jumlah anggota pemakai) & menu **Divisi** di sidebar admin.
+- **Form anggota:** pilihan Divisi/Bagian kini **select box dari master divisi** (nilai lama yang belum ada di master tetap tampil sebagai "(lama)" agar data tidak hilang saat edit).
+- **Form penugasan shift:** field divisi kini **select box dari master divisi** (divisi tervalidasi saat simpan).
+- **Bug fatal diperbaiki:** `ArgumentCountError bind_param('iisi', 1, 2, 'Sales')` di kalendar `admin/schedules.php` (4 types, 3 variabel). Bug yang sama juga ada di `karyawan/schedule.php` — keduanya diperbaiki.
+- **Kalendar jadwal admin ditingkatkan:** default menampilkan **semua bagian & per-orang** (chip berlabel shift · target; per-orang ditandai tebal+garis bawah), dengan **filter**: Semua / per Divisi / per Orang + navigasi bulan.
+
+**Status:** Selesai & di-push.
+
+---
+
 ## 🔧 Hotfix — Tambah/edit anggota gagal: FK constraint `fk_members_atasan` (fatal error)
 - **Gejala:** fatal error `Cannot add or update a child row: a foreign key constraint fails … fk_members_atasan` saat menyimpan anggota (log error di produksi).
 - **Penyebab:** `admin/members.php` mengirim `atasan_id = 0` ketika "— Tidak ada —" dipilih, padahal kolom `members.atasan_id` adalah FK ke `members(id)` yang hanya menerima nilai valid atau `NULL` — `0` bukan id yang ada.

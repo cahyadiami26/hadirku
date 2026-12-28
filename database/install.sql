@@ -62,6 +62,22 @@ CREATE TABLE `group_settings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ------------------------------------------------------------
+-- Master Divisi / Bagian (per group)
+-- Dipakai sebagai pilihan divisi pada form anggota & penugasan shift per divisi.
+-- ------------------------------------------------------------
+CREATE TABLE `divisions` (
+  `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `group_id`   INT UNSIGNED NOT NULL,
+  `name`       VARCHAR(80)  NOT NULL COMMENT 'nama divisi/bagian',
+  `created_by` INT UNSIGNED DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_division` (`group_id`, `name`),
+  KEY `idx_div_group` (`group_id`),
+  CONSTRAINT `fk_div_group` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ------------------------------------------------------------
 -- Admins (milik satu group)
 -- ------------------------------------------------------------
 CREATE TABLE `admins` (

@@ -26,6 +26,7 @@ if (!function_exists('hq_nav_items')) {
                 'terminals' => ['label' => 'Terminal', 'url' => BASE_URL . '/admin/terminals.php', 'icon' => '⊞'],
                 'settings'  => ['label' => 'Seting Group', 'url' => BASE_URL . '/admin/settings.php', 'icon' => '⚙'],
                 'schedule'  => ['label' => 'Jadwal/Shift', 'url' => BASE_URL . '/admin/schedules.php', 'icon' => '▦'],
+                'divisions' => ['label' => 'Divisi', 'url' => BASE_URL . '/admin/divisions.php', 'icon' => '❖'],
                 'members'   => ['label' => 'Anggota', 'url' => BASE_URL . '/admin/members.php', 'icon' => '☺'],
                 'cards'     => ['label' => 'Perubahan Kartu', 'url' => BASE_URL . '/admin/cards.php', 'icon' => '⌬'],
                 'rekap'     => ['label' => 'Rekap', 'url' => BASE_URL . '/admin/rekap.php', 'icon' => '▤'],

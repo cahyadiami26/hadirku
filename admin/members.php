@@ -14,8 +14,9 @@ if ($action === 'edit' && $editId) {
     if (!$edit) $action = 'list';
 }
 
-// daftar anggota untuk pilihan atasan
+// daftar anggota untuk pilihan atasan + master divisi
 $allMembers = db_all("SELECT id, name, divisi FROM members WHERE group_id = ? ORDER BY name", 'i', [$gid]);
+$divisions  = db_all("SELECT name FROM divisions WHERE group_id = ? ORDER BY name", 'i', [$gid]);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['save'])) {
@@ -119,7 +120,23 @@ require_once __DIR__ . '/../includes/header.php';
             <div class="field"><label>Email</label><input type="email" name="email" value="<?= e($vals['email'] ?? '') ?>"></div>
         </div>
         <div class="grid grid-2">
-            <div class="field"><label>Divisi / Bagian</label><input type="text" name="divisi" value="<?= e($vals['divisi'] ?? '') ?>" placeholder="Produksi"></div>
+            <div class="field">
+                <label>Divisi / Bagian</label>
+                <select name="divisi">
+                    <option value="">— Tidak ada —</option>
+                    <?php
+                    $curDiv = $vals['divisi'] ?? '';
+                    $inMaster = false;
+                    foreach ($divisions as $dv):
+                        if ($curDiv !== '' && $curDiv === $dv['name']) $inMaster = true; ?>
+                        <option value="<?= e($dv['name']) ?>" <?= $curDiv===$dv['name']?'selected':'' ?>><?= e($dv['name']) ?></option>
+                    <?php endforeach;
+                    if ($curDiv !== '' && !$inMaster): // nilai lama yang belum ada di master tetap tampil ?>
+                        <option value="<?= e($curDiv) ?>" selected><?= e($curDiv) ?> (lama)</option>
+                    <?php endif; ?>
+                </select>
+                <span class="hint">Kelola daftar di menu <a href="<?= e(BASE_URL) ?>/admin/divisions.php">Divisi / Bagian</a>.</span>
+            </div>
             <div class="field">
                 <label>Atasan Langsung</label>
                 <select name="atasan_id">

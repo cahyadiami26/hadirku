@@ -1,15 +1,16 @@
 <?php
 /**
  * HadirQu — Admin Group: Jadwal Kerja / Shift (calendar style)
- * - Shift templates (CRUD)
- * - Penugasan shift ke individu atau divisi (dengan rentang tanggal)
- * - Tampilan kalender per anggota
+ * - Template shift (CRUD)
+ * - Penugasan shift ke individu atau divisi/bagian (dari master divisi)
+ * - Kalender jadwal: menampilkan SEMUA bagian & per-orang, bisa difilter
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
 $u = require_role('admin');
 $gid = (int) $u['group_id'];
 
-$allMembers = db_all("SELECT id, name, divisi FROM members WHERE group_id = ? ORDER BY name", 'i', [$gid]);
+$allMembers = db_all("SELECT id, name FROM members WHERE group_id = ? ORDER BY name", 'i', [$gid]);
+$divisions  = db_all("SELECT name FROM divisions WHERE group_id = ? ORDER BY name", 'i', [$gid]);
 $shifts = db_all("SELECT * FROM schedules WHERE group_id = ? ORDER BY start_time", 'i', [$gid]);
 
 // shift yang diedit?
@@ -59,14 +60,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_assign'])) {
     $vt    = $_POST['valid_to'] ?? '';
     if ($sid === 0 || !$vf) { $error = 'Pilih shift dan tanggal mulai.'; }
     elseif ($type === 'member' && $mid === 0) { $error = 'Pilih anggota.'; }
-    elseif ($type === 'divisi' && $div === '') { $error = 'Isi nama divisi.'; }
+    elseif ($type === 'divisi' && $div === '') { $error = 'Pilih divisi/bagian.'; }
     else {
-        $memberId = $type === 'member' ? $mid : null;
-        $divisi   = $type === 'divisi' ? $div : null;
-        db_insert("INSERT INTO schedule_assignments (group_id,schedule_id,member_id,divisi,valid_from,valid_to,created_by) VALUES (?,?,?,?,?,?,?)",
-            'iiisssi', [$gid,$sid,$memberId,$divisi,$vf,$vt ?: null,$u['id']]);
-        log_activity('admin',$u['id'],'create','schedule_assignments',null,null,['schedule_id'=>$sid,'member_id'=>$memberId,'divisi'=>$divisi],$gid);
-        redirect(BASE_URL . '/admin/schedules.php');
+        if ($type === 'divisi') {
+            // validasi divisi berasal dari master
+            $chk = db_row("SELECT name FROM divisions WHERE group_id = ? AND name = ?", 'is', [$gid, $div]);
+            if (!$chk) { $error = 'Divisi tidak ditemukan di master divisi. Tambahkan dulu di menu Divisi.'; $div = ''; }
+        }
+        if (!isset($error)) {
+            $memberId = $type === 'member' ? $mid : null;
+            $divisi   = $type === 'divisi' ? $div : null;
+            db_insert("INSERT INTO schedule_assignments (group_id,schedule_id,member_id,divisi,valid_from,valid_to,created_by) VALUES (?,?,?,?,?,?,?)",
+                'iiisssi', [$gid,$sid,$memberId,$divisi,$vf,$vt ?: null,$u['id']]);
+            log_activity('admin',$u['id'],'create','schedule_assignments',null,null,['schedule_id'=>$sid,'member_id'=>$memberId,'divisi'=>$divisi],$gid);
+            redirect(BASE_URL . '/admin/schedules.php');
+        }
     }
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_assign'])) {
@@ -83,29 +91,58 @@ $assignments = db_all("SELECT sa.*, s.name AS sname, s.color, s.start_time, s.en
                        LEFT JOIN members m ON m.id = sa.member_id
                        WHERE sa.group_id = ? ORDER BY sa.valid_from DESC", 'i', [$gid]);
 
-// ---------- Calendar ----------
-$calMember = isset($_GET['member_id']) ? (int)$_GET['member_id'] : 0;
-$year = isset($_GET['y']) ? (int)$_GET['y'] : (int)date('Y');
+// ---------- Kalender (SEMUA bagian & per-orang, dengan filter) ----------
+$year  = isset($_GET['y']) ? (int)$_GET['y'] : (int)date('Y');
 $month = isset($_GET['m']) ? (int)$_GET['m'] : (int)date('m');
 if ($month < 1) { $month = 12; $year--; } if ($month > 12) { $month = 1; $year++; }
 
+// filter: all | d:<divisi> | m:<member_id>
+$filter = $_GET['filter'] ?? 'all';
+$filterSelMember = 0; $filterSelDivisi = '';
+if (strpos($filter, 'm:') === 0)  $filterSelMember  = (int) substr($filter, 2);
+if (strpos($filter, 'd:') === 0)  $filterSelDivisi  = urldecode(substr($filter, 2));
+
+$monthStart = mktime(0,0,0,$month,1,$year);
+$monthEnd   = mktime(0,0,0,$month+1,0,$year);
+
 $calEvents = [];
-if ($calMember) {
-    $mem = db_row("SELECT * FROM members WHERE id=? AND group_id=?", 'ii', [$calMember, $gid]);
-    if ($mem) {
-        $rows = db_all("SELECT sa.*, s.name, s.color, s.start_time, s.end_time
-                        FROM schedule_assignments sa JOIN schedules s ON s.id=sa.schedule_id
-                        WHERE sa.group_id=? AND (sa.member_id=? OR sa.divisi=?)", 'iisi', [$gid, $calMember, $mem['divisi'] ?? '']);
-        foreach ($rows as $r) {
-            // rentang valid
-            $from = $r['valid_from']; $to = $r['valid_to'] ?: date('Y-m-t', mktime(0,0,0,$month,1,$year));
-            $startTs = max(strtotime($from), mktime(0,0,0,$month,1,$year));
-            $endTs   = min(strtotime($to),  mktime(0,0,0,$month+1,0,$year));
-            for ($t = $startTs; $t <= $endTs; $t = strtotime('+1 day', $t)) {
-                $d = date('Y-m-d', $t);
-                $calEvents[$d][] = $r;
-            }
-        }
+if ($filterSelMember) {
+    // filter per-orang: jadwal individu + jadwal divisi yang mengikat anggota tsb
+    $mem = db_row("SELECT * FROM members WHERE id=? AND group_id=?", 'ii', [$filterSelMember, $gid]);
+    $rows = $mem ? db_all("SELECT sa.*, s.name sname, s.color, s.start_time, s.end_time
+                           FROM schedule_assignments sa JOIN schedules s ON s.id=sa.schedule_id
+                           WHERE sa.group_id=? AND (sa.member_id=? OR sa.divisi=?)",
+                           'iis', [$gid, $filterSelMember, $mem['divisi'] ?? '']) : [];
+    foreach ($rows as &$r) {
+        $r['isSelf'] = (bool) $r['member_id'];
+        $r['target'] = $r['member_id'] ? $mem['name'] : ($r['divisi'] ?? '');
+    }
+    unset($r);
+} else {
+    // SEMUA jadwal (semua bagian + per-orang)
+    $rows = db_all("SELECT sa.*, s.name sname, s.color, s.start_time, s.end_time, m.name mname
+                    FROM schedule_assignments sa
+                    JOIN schedules s ON s.id = sa.schedule_id
+                    LEFT JOIN members m ON m.id = sa.member_id
+                    WHERE sa.group_id = ?", 'i', [$gid]);
+    foreach ($rows as &$r) {
+        $r['target'] = $r['member_id'] ? $r['mname'] : $r['divisi'];
+        $r['isSelf'] = (bool) $r['member_id'];
+    }
+    unset($r);
+    if ($filterSelDivisi !== '') {
+        $rows = array_values(array_filter($rows, fn($r) => !$r['member_id'] && ($r['divisi'] ?? '') === $filterSelDivisi));
+    }
+}
+
+foreach ($rows as $r) {
+    $from = $r['valid_from'];
+    $to   = $r['valid_to'] ?: date('Y-m-t', $monthStart);
+    $startTs = max(strtotime($from), $monthStart);
+    $endTs   = min(strtotime($to),  $monthEnd);
+    for ($t = $startTs; $t <= $endTs; $t = strtotime('+1 day', $t)) {
+        $d = date('Y-m-d', $t);
+        $calEvents[$d][] = $r;
     }
 }
 
@@ -121,7 +158,6 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="card">
         <h2>Template Shift</h2>
         <form method="post" class="form-row">
-            <input type="hidden" name="edit_shift_id" value="<?= $editShift['id'] ?? '' ?>">
             <div class="grid grid-2">
                 <div class="field"><label>Nama Shift</label><input type="text" name="name" value="<?= e($editShift['name'] ?? '') ?>" placeholder="Pagi"></div>
                 <div class="field"><label>Warna</label><input type="color" name="color" value="<?= e($editShift['color'] ?? '#3b82f6') ?>" style="height:42px;padding:2px;"></div>
@@ -179,7 +215,14 @@ require_once __DIR__ . '/../includes/header.php';
             <div class="field" id="memberBox"><label>Anggota</label>
                 <select name="member_id"><option value="0">— Pilih Anggota —</option><?php foreach ($allMembers as $am): ?><option value="<?= $am['id'] ?>"><?= e($am['name']) ?></option><?php endforeach; ?></select>
             </div>
-            <div class="field" id="divBox" style="display:none;"><label>Divisi</label><input type="text" name="divisi" placeholder="Produksi"></div>
+            <div class="field" id="divBox" style="display:none;">
+                <label>Divisi / Bagian</label>
+                <select name="divisi">
+                    <option value="">— Pilih Divisi —</option>
+                    <?php foreach ($divisions as $dv): ?><option value="<?= e($dv['name']) ?>"><?= e($dv['name']) ?></option><?php endforeach; ?>
+                </select>
+                <span class="hint">Daftar dari menu <a href="<?= e(BASE_URL) ?>/admin/divisions.php">Divisi / Bagian</a>.</span>
+            </div>
             <div class="grid grid-2">
                 <div class="field"><label>Berlaku Mulai</label><input type="date" name="valid_from" required></div>
                 <div class="field"><label>Sampai (opsional)</label><input type="date" name="valid_to"></div>
@@ -210,50 +253,53 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
-<!-- Calendar -->
+<!-- Calendar: semua bagian & per-orang -->
 <div class="card" style="margin-top:18px;">
     <div class="page-head">
-        <h2 style="margin:0;">Kalender Jadwal</h2>
+        <h2 style="margin:0;">Kalender Jadwal — <?= e(date('F Y', $monthStart)) ?></h2>
         <form method="get" class="row">
-            <select name="member_id" onchange="this.form.submit()">
-                <option value="0">— Pilih Anggota —</option>
-                <?php foreach ($allMembers as $am): ?><option value="<?= $am['id'] ?>" <?= $calMember==$am['id']?'selected':'' ?>><?= e($am['name']) ?></option><?php endforeach; ?>
+            <a class="btn secondary" href="?filter=<?= urlencode($filter) ?>&y=<?= $month==1?$year-1:$year ?>&m=<?= $month==1?12:$month-1 ?>">‹</a>
+            <a class="btn secondary" href="?filter=<?= urlencode($filter) ?>&y=<?= $month==12?$year+1:$year ?>&m=<?= $month==12?1:$month+1 ?>">›</a>
+            <select name="filter" onchange="this.form.submit()">
+                <option value="all" <?= $filter==='all'?'selected':'' ?>>Semua Bagian &amp; Orang</option>
+                <?php foreach ($divisions as $dv): ?>
+                    <option value="d:<?= e($dv['name']) ?>" <?= $filterSelDivisi===$dv['name']?'selected':'' ?>>Divisi: <?= e($dv['name']) ?></option>
+                <?php endforeach; ?>
+                <?php foreach ($allMembers as $am): ?>
+                    <option value="m:<?= $am['id'] ?>" <?= $filterSelMember===(int)$am['id']?'selected':'' ?>>Orang: <?= e($am['name']) ?></option>
+                <?php endforeach; ?>
             </select>
-            <a class="btn secondary" href="?member_id=<?= $calMember ?>&y=<?= $month==1?$year-1:$year ?>&m=<?= $month==1?12:$month-1 ?>">‹</a>
-            <b><?= e(date('F Y', mktime(0,0,0,$month,1,$year))) ?></b>
-            <a class="btn secondary" href="?member_id=<?= $calMember ?>&y=<?= $month==12?$year+1:$year ?>&m=<?= $month==12?1:$month+1 ?>">›</a>
         </form>
     </div>
 
-    <?php if (!$calMember): ?>
-        <div class="empty">Pilih anggota untuk melihat kalender jadwalnya.</div>
-    <?php else:
-        $first = mktime(0,0,0,$month,1,$year);
-        $daysInMonth = (int)date('t', $first);
-        $startWeekday = (int)date('w', $first); // 0=Sun
-        $cells = [];
-        for ($i=0;$i<$startWeekday;$i++) $cells[] = null;
-        for ($d=1;$d<=$daysInMonth;$d++) $cells[] = $d;
-        $todayStr = today();
+    <?php
+    $daysInMonth = (int)date('t', $monthStart);
+    $startWeekday = (int)date('w', $monthStart); // 0=Sun
+    $cells = [];
+    for ($i=0;$i<$startWeekday;$i++) $cells[] = null;
+    for ($d=1;$d<=$daysInMonth;$d++) $cells[] = $d;
+    $todayStr = today();
     ?>
-        <div class="calendar">
-            <?php foreach (['Min','Sen','Sel','Rab','Kam','Jum','Sab'] as $wd): ?><div class="cal-cell head"><?= $wd ?></div><?php endforeach; ?>
-            <?php foreach ($cells as $d):
-                if ($d === null) { echo '<div class="cal-cell"></div>'; continue; }
-                $dateStr = sprintf('%04d-%02d-%02d', $year, $month, $d);
-                $evs = $calEvents[$dateStr] ?? [];
-                $isToday = $dateStr === $todayStr;
-            ?>
-                <div class="cal-cell <?= $isToday?'today':'' ?>">
-                    <div class="dnum"><?= $d ?></div>
-                    <?php foreach ($evs as $ev): ?>
-                        <div class="cal-event" style="background:<?= e($ev['color']) ?>;" title="<?= e($ev['name'].' '.substr($ev['start_time'],0,5).'-'.substr($ev['end_time'],0,5)) ?>">
-                            <?= e($ev['name']) ?> <?= e(substr($ev['start_time'],0,5)) ?>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
+    <div class="calendar">
+        <?php foreach (['Min','Sen','Sel','Rab','Kam','Jum','Sab'] as $wd): ?><div class="cal-cell head"><?= $wd ?></div><?php endforeach; ?>
+        <?php foreach ($cells as $d):
+            if ($d === null) { echo '<div class="cal-cell"></div>'; continue; }
+            $dateStr = sprintf('%04d-%02d-%02d', $year, $month, $d);
+            $evs = $calEvents[$dateStr] ?? [];
+            $isToday = $dateStr === $todayStr;
+        ?>
+            <div class="cal-cell <?= $isToday?'today':'' ?>">
+                <div class="dnum"><?= $d ?></div>
+                <?php foreach ($evs as $ev): ?>
+                    <div class="cal-event <?= !empty($ev['isSelf'])?'self':'div' ?>"
+                         style="background:<?= e($ev['color']) ?>;"
+                         title="<?= e(($ev['sname']).' '.substr($ev['start_time'],0,5).'-'.substr($ev['end_time'],0,5).' — '.$ev['target']) ?>">
+                        <?= e($ev['sname']) ?> · <?= e($ev['target']) ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endforeach; ?>
+    </div>
+    <p class="muted" style="margin-top:10px;">Chip <b>tebal + garis bawah</b> = penugasan per orang; lainnya = per divisi. Gunakan dropdown untuk memfilter per divisi atau per orang.</p>
 </div>
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

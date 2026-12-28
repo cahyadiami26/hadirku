@@ -17,7 +17,7 @@ $calEvents = [];
 $rows = db_all("SELECT sa.*, s.name, s.color, s.start_time, s.end_time, s.break_start, s.break_end
                 FROM schedule_assignments sa JOIN schedules s ON s.id = sa.schedule_id
                 WHERE sa.group_id = ? AND (sa.member_id = ? OR sa.divisi = ?)",
-    'iisi', [(int)$u['group_id'], $mid, $mem['divisi'] ?? '']);
+    'iis', [(int)$u['group_id'], $mid, $mem['divisi'] ?? '']);
 
 $monthEnd = date('Y-m-t', mktime(0,0,0,$month,1,$year));
 foreach ($rows as $r) {

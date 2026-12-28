@@ -198,6 +198,8 @@ table.data td.actions { white-space: nowrap; }
 .cal-cell.today { border-color: var(--indigo); box-shadow: 0 0 0 2px var(--indigo-50); }
 .cal-cell .dnum { font-size: 12px; color: var(--slate-500); }
 .cal-event { font-size: 11px; padding: 2px 6px; border-radius: 6px; margin-top: 4px; color: #fff; font-weight: 600; }
+.cal-event.self { font-weight: 800; text-decoration: underline; }
+.cal-event.div { opacity: .92; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
