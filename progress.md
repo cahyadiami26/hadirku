@@ -94,7 +94,15 @@ menunggu konfirmasi.
 
 ---
 
-## ⏳ Batch 9 (berikutnya) — Firmware ESP32 (ArduinoIDE)
+## ✅ Batch 9 — Firmware ESP32 (ArduinoIDE)
+- [x] `firmware/hadirku_terminal/hadirku_terminal.ino` — WiFi + **AP mode** (`presensiterminal_<HWID>`, portal konfigurasi 192.168.4.1 → NVS), NTP WIB, MFRC522 RFID, POST JSON `{hwid,rfid}` ke `/api/terminal.php`, LCD 20x4 (0x27), pinout sesuai spesifikasi (SS 5, RST 2, buzzer 12, led 13, busyled 14), pola buzzer sukses/terlambat/tak-terdaftar/gagal.
+- [x] `firmware/README.md` — wiring, library (MFRC522, LiquidCrystal I2C, ArduinoJson), instalasi, registrasi HWID, alur tap.
+
+**Status:** Selesai & di-push.
+
+---
+
+## ⏳ Batch 10 (berikutnya) — PWA (service worker, ikon), dashboard karyawan, README final
 - [ ] CRUD data Group (nama, alamat, telp, logo).
 - [ ] CRUD data Admin Group (username, password, nama, email, telp).
 - [ ] Lihat data Anggota group.
