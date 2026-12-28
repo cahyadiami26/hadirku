@@ -15,95 +15,27 @@ $mode = $gs['presence_mode'] ?? 'both';
 
 $mem = db_row("SELECT * FROM members WHERE id = ?", 'i', [$mid]);
 
-// Jadwal hari ini (individu dahulu, lalu divisi)
-$schedule = db_row("SELECT s.* FROM schedule_assignments sa JOIN schedules s ON s.id = sa.schedule_id
-                    WHERE sa.group_id = ? AND (sa.member_id = ? OR sa.divisi = ?)
-                      AND sa.valid_from <= CURDATE() AND (sa.valid_to IS NULL OR sa.valid_to >= CURDATE())
-                    ORDER BY sa.member_id DESC LIMIT 1",
-    'iis', [$gid, $mid, $mem['divisi'] ?? '']);
-
-// Kehadiran hari ini
+// Jadwal hari ini (individu dahulu, lalu divisi) + arah presensi berikutnya
+$schedule = todays_schedule($gid, $mem);
+$nextDir  = next_attendance_direction($gid, $mid);
 $todayAtt = db_all("SELECT * FROM attendance WHERE member_id = ? AND DATE(server_time) = CURDATE()", 'i', [$mid]);
 $hasIn  = (bool) array_filter($todayAtt, fn($r) => $r['direction'] === 'in');
 $hasOut = (bool) array_filter($todayAtt, fn($r) => $r['direction'] === 'out');
 
-// arah berikutnya
-if (!$hasIn)       $nextDir = 'in';
-elseif (!$hasOut)  $nextDir = 'out';
-else               $nextDir = null;
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if ($mode === 'terminal') {
-        $error = 'Presensi ponsel dimatikan admin. Silakan tap kartu di terminal.';
-    } elseif ($nextDir === null) {
-        $error = 'Presensi hari ini sudah lengkap (masuk & pulang).';
-    } else {
-        $lat = $_POST['latitude'] !== '' ? (float) $_POST['latitude'] : null;
-        $lng = $_POST['longitude'] !== '' ? (float) $_POST['longitude'] : null;
-
-        // Geofence
-        if ($gs['geofence_lat'] && $gs['geofence_lng']) {
-            if ($lat === null || $lng === null) {
-                $error = 'Lokasi GPS belum didapat. Izinkan akses lokasi lalu coba lagi.';
-            } else {
-                $dist = haversine((float)$gs['geofence_lat'], (float)$gs['geofence_lng'], $lat, $lng);
-                if ($dist > (int) $gs['geofence_radius']) {
-                    $error = "Anda di luar radius kantor (±{$dist} m). Presensi ditolak.";
-                }
-            }
-        }
-
-        // Selfie → simpan dengan kompresi GD
-        $photo = null;
-        if (!isset($error)) {
-            $dataUrl = $_POST['selfie'] ?? '';
-            if ($dataUrl && preg_match('#^data:image/(jpeg|png);base64,#', $dataUrl)) {
-                $bin = base64_decode(substr($dataUrl, strpos($dataUrl, ',') + 1), true);
-                if ($bin === false) {
-                    $error = 'Foto selfie tidak valid.';
-                } else {
-                    $tmp = tempnam(sys_get_temp_dir(), 'slf');
-                    file_put_contents($tmp, $bin);
-                    if (!is_dir(UPLOADS_PATH . '/selfies')) mkdir(UPLOADS_PATH . '/selfies', 0755, true);
-                    $photo = 'selfie_' . random_token(8) . '.jpg';
-                    $quality = (int) ($gs['selfie_quality'] ?? 70);
-                    if (!compress_image($tmp, UPLOADS_PATH . '/selfies/' . $photo, $quality, 1024)) {
-                        $photo = null;
-                        $error = 'Gagal memproses foto selfie.';
-                    }
-                    @unlink($tmp);
-                }
-            } else {
-                $error = 'Foto selfie wajib diambil.';
-            }
-        }
-
-        // Simpan presensi
-        if (!isset($error)) {
-            // Status terlambat: masuk setelah jadwal + toleransi
-            $status = 'hadir';
-            if ($nextDir === 'in' && $schedule) {
-                $tol = (int) ($gs['tolerance_minutes'] ?? 0);
-                $batas = strtotime(today() . ' ' . $schedule['start_time']) + $tol * 60;
-                if (time() > $batas) $status = 'terlambat';
-            }
-            db_insert("INSERT INTO attendance (group_id, member_id, type, direction, latitude, longitude, photo, server_time, status)
-                       VALUES (?,?,?,?,?,?,?,?,NOW())",
-                'iissddss', [$gid, $mid, 'phone', $nextDir, $lat, $lng, $photo, $status]);
-
-            log_activity('member', $mid, 'create', 'attendance', null, null,
-                ['direction'=>$nextDir, 'via'=>'phone'], $gid);
-
-            notify_attendance([
-                'group_id' => $gid, 'member_id' => $mid, 'direction' => $nextDir,
-                'type' => 'phone', 'server_time' => date('Y-m-d H:i:s'), 'status' => $status,
-            ]);
-
-            set_flash('success', 'Presensi ' . ($nextDir === 'in' ? 'MASUK' : 'PULANG') . ' berhasil dicatat' .
-                ($status === 'terlambat' ? ' (terlambat)' : '') . '.');
-            redirect(BASE_URL . '/karyawan/attendance.php');
-        }
+    $res = record_phone_presence(
+        $gid,
+        $mid,
+        ($_POST['latitude'] ?? '') !== '' ? (float) $_POST['latitude'] : null,
+        ($_POST['longitude'] ?? '') !== '' ? (float) $_POST['longitude'] : null,
+        $_POST['selfie'] ?? null
+    );
+    if ($res['ok']) {
+        set_flash('success', 'Presensi ' . ($res['direction'] === 'in' ? 'MASUK' : 'PULANG') . ' berhasil dicatat' .
+            ($res['status'] === 'terlambat' ? ' (terlambat)' : '') . '.');
+        redirect(BASE_URL . '/karyawan/attendance.php');
     }
+    $error = $res['message'];
 }
 
 $pageTitle = 'Catat Presensi';

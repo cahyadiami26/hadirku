@@ -80,7 +80,21 @@ menunggu konfirmasi.
 
 ---
 
-## ⏳ Batch 8 (berikutnya) — API endpoint (login + aksi untuk Android)
+## ✅ Batch 8 — API Endpoint (login + aksi, untuk Android/PWA)
+- [x] `api/_bootstrap.php` — JSON/CORS, token Bearer auth (`api_tokens`, expire 30 hari), issue token, profil.
+- [x] `api/login.php` — login superadmin (username), admin (username), member (**telepon** + password).
+- [x] `api/me.php` — profil; `api/logout.php` — cabut token.
+- [x] `api/attendance.php` — GET riwayat / POST presensi ponsel (GPS + selfie base64).
+- [x] `api/schedule.php`, `api/leave.php`, `api/approvals.php`, `api/rekap.php`.
+- [x] `api/terminal.php` — **endpoint ESP32**: `{hwid, rfid}` → hasil LCD (`ok/complete/unknown_card/terminal_not_found/terminal_inactive`), heartbeat `last_seen`.
+- [x] `includes/presence.php` — logika presensi terpusat (web PWA, API, ESP32 memakai fungsi sama); `karyawan/presensi.php` direfactor memakainya.
+- [x] `api/API.md` — dokumentasi endpoint.
+
+**Status:** Selesai & di-push.
+
+---
+
+## ⏳ Batch 9 (berikutnya) — Firmware ESP32 (ArduinoIDE)
 - [ ] CRUD data Group (nama, alamat, telp, logo).
 - [ ] CRUD data Admin Group (username, password, nama, email, telp).
 - [ ] Lihat data Anggota group.
