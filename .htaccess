@@ -1,0 +1,17 @@
+# HadirQu — konfigurasi Apache (produksi: https://hardirqu.paduapps.web.id)
+
+# MIME type manifest PWA
+AddType application/manifest+json .webmanifest
+
+# Larang akses langsung ke folder internal (tetap di-include oleh PHP, bukan web)
+RewriteEngine On
+RewriteRule ^(config|includes|database|lib)(/|$) - [F,L]
+
+# ---- Opsional: paksa HTTPS (aktifkan bila hosting belum mengalihkan otomatis) ----
+# RewriteCond %{HTTPS} off
+# RewriteCond %{HTTP:X-Forwarded-Proto} !https
+# RewriteRule ^(.*)$ https://hardirqu.paduapps.web.id/$1 [R=301,L]
+
+# ---- Opsional: redirect domain non-kanonik ----
+# RewriteCond %{HTTP_HOST} !^hardirqu\.paduapps\.web\.id$
+# RewriteRule ^(.*)$ https://hardirqu.paduapps.web.id/$1 [R=301,L]

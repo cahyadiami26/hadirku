@@ -1,12 +1,18 @@
 # HadirQu — REST API
 
+**Base URL produksi:** `https://hardirqu.paduapps.web.id`
+
+Contoh: `POST https://hardirqu.paduapps.web.id/api/login.php`
+
 Semua endpoint mengembalikan JSON. Autentikasi memakai **Bearer token**:
 
 ```
 Authorization: Bearer <token>
 ```
 
-Token didapat dari login (masa berlaku 30 hari), dicabut otomatis saat logout.
+CORS terbuka (`Access-Control-Allow-Origin: *`) — aman karena API memakai token di
+header Authorization, bukan cookie. Token didapat dari login (masa berlaku 30 hari),
+dicabut otomatis saat logout.
 
 ---
 

@@ -29,16 +29,31 @@ define('UPLOADS_PATH', ROOT_PATH . '/uploads');
 define('LIB_PATH', ROOT_PATH . '/lib');
 
 // --- URL (ubah sesuai domain deploy Anda) ---
-// Deteksi otomatis base url. Ganti manual jika perlu (mis. subdomain/https).
-$__proto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
-$__host  = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$__base  = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/'), '/');
-// Jika script berada di subfolder peran (admin/, karyawan/), naik ke root app.
-while ($__base !== '' && !is_dir(ROOT_PATH . $__base . '/config') && $__base !== '/') {
-    $__base = dirname($__base);
-    if ($__base === '.') { $__base = ''; break; }
+// PRODUKSI: https://hardirqu.paduapps.web.id
+// APP_URL di-set eksplisit agar BASE_URL selalu benar walau di balik proxy/CDN.
+// Kosongkan ('') untuk deteksi otomatis — berguna saat development lokal.
+define('APP_URL', 'https://hardirqu.paduapps.web.id');
+
+// Deteksi HTTPS mendukung: native HTTPS, reverse proxy (X-Forwarded-Proto), dan port 443.
+$__fwdProto = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '';
+$__isHttps  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+           || strtolower($__fwdProto) === 'https'
+           || ($_SERVER['SERVER_PORT'] ?? null) == 443;
+define('IS_HTTPS', $__isHttps);
+
+if (APP_URL !== '') {
+    define('BASE_URL', rtrim(APP_URL, '/'));
+} else {
+    $__proto = IS_HTTPS ? 'https://' : 'http://';
+    $__host  = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    $__base  = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/'), '/');
+    // Jika script berada di subfolder peran (admin/, karyawan/), naik ke root app.
+    while ($__base !== '' && !is_dir(ROOT_PATH . $__base . '/config') && $__base !== '/') {
+        $__base = dirname($__base);
+        if ($__base === '.') { $__base = ''; break; }
+    }
+    define('BASE_URL', $__proto . $__host . ($__base === '/' ? '' : $__base));
 }
-define('BASE_URL', $__proto . $__host . ($__base === '/' ? '' : $__base));
 
 define('ASSETS_URL', BASE_URL . '/assets');
 define('UPLOADS_URL', BASE_URL . '/uploads');

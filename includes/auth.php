@@ -10,6 +10,14 @@ require_once __DIR__ . '/functions.php';
 session_name(SESSION_NAME);
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.gc_maxlifetime', SESSION_LIFETIME);
+    // Cookie aman di HTTPS (produksi: hardirqu.paduapps.web.id)
+    session_set_cookie_params([
+        'lifetime' => SESSION_LIFETIME,
+        'path'     => '/',
+        'secure'   => defined('IS_HTTPS') ? IS_HTTPS : false,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
 }
 

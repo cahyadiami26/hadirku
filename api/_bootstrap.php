@@ -8,11 +8,16 @@ require_once __DIR__ . '/../includes/activity_log.php'; // log_activity()
 require_once __DIR__ . '/../includes/notif.php';        // notify_* (Fonnte)
 require_once __DIR__ . '/../includes/presence.php';     // record_*_presence()
 
-// JSON + CORS (untuk aplikasi Android / PWA)
+// JSON + CORS (untuk aplikasi Android / PWA).
+// Produksi: https://hardirqu.paduapps.web.id — API berbasis token (header Authorization),
+// bukan cookie, sehingga origin bebas '*' aman dan mendukung domain mana pun.
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
+
+// Paksa JSON & tanpa cache
+header('Cache-Control: no-store');
 
 /**
  * Baca body JSON bila ada.

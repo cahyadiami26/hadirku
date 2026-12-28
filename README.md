@@ -33,10 +33,29 @@ Presensi dapat dilakukan lewat:
 
 ---
 
+## Domain Produksi
+
+Aplikasi di-deploy pada: **https://hardirqu.paduapps.web.id**
+
+- `config/config.php` sudah di-set `APP_URL = 'https://hardirqu.paduapps.web.id'` —
+  semua URL (link, aset, upload, endpoint API untuk Android) otomatis memakai domain ini,
+  juga saat di balik proxy/CDN.
+- **Untuk development lokal**, kosongkan `APP_URL` (`define('APP_URL', '');`) agar
+  base URL dideteksi otomatis (`localhost`).
+- HTTPS **wajib** untuk fitur PWA: install ke home screen, kamera selfie, dan GPS
+  hanya aktif di secure context — domain produksi sudah https. ✓
+- `.htaccess` disertakan: MIME `manifest+json`, blokir akses langsung `config/`,
+  `includes/`, `database/`, `lib/`, serta blok opsional force-HTTPS (aktifkan bila
+  hosting belum redirect otomatis).
+- Letakkan aplikasi di **document root** domain tersebut (bukan subfolder), sesuai URL di atas.
+
 ## Instalasi
 
 ### 1. Letakkan file
-Letakkan seluruh isi repo ke direktori web (mis. `htdocs/hadirku` atau `/var/www/hadirku`).
+Letakkan seluruh isi repo di **document root** domain produksi
+(`https://hardirqu.paduapps.web.id`), mis. `/var/www/html` atau `public_html/`.
+Bila aplikasi diletakkan di subfolder, sesuaikan `APP_URL` di `config/config.php`.
+Untuk development lokal, kosongkan `APP_URL` agar dideteksi otomatis.
 
 ### 2. Buat database
 ```bash
