@@ -47,7 +47,18 @@ menunggu konfirmasi.
 
 ---
 
-## ⏳ Batch 5 (berikutnya) — Admin: Jadwal/Shift, CRUD Anggota, Perubahan Kartu, Fonnte
+## ✅ Batch 5 — Admin: Jadwal/Shift, CRUD Anggota, Perubahan Kartu, Fonnte
+- [x] `admin/members.php` — CRUD anggota (nama, alamat, telp, email, jabatan, divisi, atasan, rfid1/rfid2, password login).
+- [x] `admin/schedules.php` — template shift (CRUD) + penugasan ke individu/divisi + **kalender** jadwal per anggota.
+- [x] `admin/cards.php` — perubahan kartu (log `card_changes` immutable, update member, tidak ubah kehadiran).
+- [x] `admin/notif.php` — seting WhatsApp Fonnte (token, nomor) + kirim pesan uji.
+- [x] Nav admin diperbarui (WhatsApp).
+
+**Status:** Selesai & di-push.
+
+---
+
+## ⏳ Batch 6 (berikutnya) — Admin: Rekap & Cetak PDF (domPDF), Notif WhatsApp otomatis
 - [ ] CRUD data Group (nama, alamat, telp, logo).
 - [ ] CRUD data Admin Group (username, password, nama, email, telp).
 - [ ] Lihat data Anggota group.

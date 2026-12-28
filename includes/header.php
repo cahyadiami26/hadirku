@@ -29,6 +29,7 @@ if (!function_exists('hq_nav_items')) {
                 'members'   => ['label' => 'Anggota', 'url' => BASE_URL . '/admin/members.php', 'icon' => '☺'],
                 'cards'     => ['label' => 'Perubahan Kartu', 'url' => BASE_URL . '/admin/cards.php', 'icon' => '⌬'],
                 'rekap'     => ['label' => 'Rekap', 'url' => BASE_URL . '/admin/rekap.php', 'icon' => '▤'],
+                'notif'     => ['label' => 'WhatsApp', 'url' => BASE_URL . '/admin/notif.php', 'icon' => '✆'],
                 'print'     => ['label' => 'Cetak', 'url' => BASE_URL . '/admin/print.php', 'icon' => '⎙'],
             ];
         }
