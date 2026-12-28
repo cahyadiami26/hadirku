@@ -1,8 +1,8 @@
 # HadirQu — REST API
 
-**Base URL produksi:** `https://hardirqu.paduapps.web.id`
+**Base URL produksi:** `https://hadirqu.paduapps.web.id`
 
-Contoh: `POST https://hardirqu.paduapps.web.id/api/login.php`
+Contoh: `POST https://hadirqu.paduapps.web.id/api/login.php`
 
 Semua endpoint mengembalikan JSON. Autentikasi memakai **Bearer token**:
 

@@ -50,7 +50,7 @@
 const char* DEFAULT_WIFI_SSID = "";           // contoh: "MyWiFi"
 const char* DEFAULT_WIFI_PASS = "";
 // URL server HadirQu produksi (ubah via portal AP bila berbeda):
-String      defaultServerUrl  = "https://hardirqu.paduapps.web.id";
+String      defaultServerUrl  = "https://hadirqu.paduapps.web.id";
 
 // HWID: 4 digit hex. Bila kosong → dibuat otomatis dari MAC chip.
 String      defaultHwid = "";
@@ -254,7 +254,7 @@ void sendTap(const String& rfid) {
   serializeJson(doc, body);
 
   Serial.printf("[Tap] %s -> %s\n", rfid.c_str(), url.c_str());
-  // HTTPS (produksi https://hardirqu.paduapps.web.id): ESP32 core membutuhkan
+  // HTTPS (produksi https://hadirqu.paduapps.web.id): ESP32 core membutuhkan
   // setInsecure() bila tanpa sertifikat CA. Untuk keamanan penuh, pasang sertifikat.
   if (url.startsWith("https://")) http.setInsecure();
   int code = http.POST(body);

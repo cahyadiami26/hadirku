@@ -29,7 +29,7 @@ define('UPLOADS_PATH', ROOT_PATH . '/uploads');
 define('LIB_PATH', ROOT_PATH . '/lib');
 
 // --- URL (ubah sesuai domain deploy Anda) ---
-// PRODUKSI: https://hardirqu.paduapps.web.id
+// PRODUKSI: https://hadirqu.paduapps.web.id
 // APP_URL di-set eksplisit agar BASE_URL selalu benar walau di balik proxy/CDN.
 // Kosongkan ('') untuk deteksi otomatis — berguna saat development lokal.
 define('APP_URL', 'https://hadirqu.paduapps.web.id');

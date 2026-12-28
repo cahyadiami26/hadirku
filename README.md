@@ -35,9 +35,9 @@ Presensi dapat dilakukan lewat:
 
 ## Domain Produksi
 
-Aplikasi di-deploy pada: **https://hardirqu.paduapps.web.id**
+Aplikasi di-deploy pada: **https://hadirqu.paduapps.web.id**
 
-- `config/config.php` sudah di-set `APP_URL = 'https://hardirqu.paduapps.web.id'` —
+- `config/config.php` sudah di-set `APP_URL = 'https://hadirqu.paduapps.web.id'` —
   semua URL (link, aset, upload, endpoint API untuk Android) otomatis memakai domain ini,
   juga saat di balik proxy/CDN.
 - **Untuk development lokal**, kosongkan `APP_URL` (`define('APP_URL', '');`) agar
@@ -53,7 +53,7 @@ Aplikasi di-deploy pada: **https://hardirqu.paduapps.web.id**
 
 ### 1. Letakkan file
 Letakkan seluruh isi repo di **document root** domain produksi
-(`https://hardirqu.paduapps.web.id`), mis. `/var/www/html` atau `public_html/`.
+(`https://hadirqu.paduapps.web.id`), mis. `/var/www/html` atau `public_html/`.
 Bila aplikasi diletakkan di subfolder, sesuaikan `APP_URL` di `config/config.php`.
 Untuk development lokal, kosongkan `APP_URL` agar dideteksi otomatis.
 

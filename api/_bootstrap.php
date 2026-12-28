@@ -9,7 +9,7 @@ require_once __DIR__ . '/../includes/notif.php';        // notify_* (Fonnte)
 require_once __DIR__ . '/../includes/presence.php';     // record_*_presence()
 
 // JSON + CORS (untuk aplikasi Android / PWA).
-// Produksi: https://hardirqu.paduapps.web.id — API berbasis token (header Authorization),
+// Produksi: https://hadirqu.paduapps.web.id — API berbasis token (header Authorization),
 // bukan cookie, sehingga origin bebas '*' aman dan mendukung domain mana pun.
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');

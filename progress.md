@@ -113,13 +113,13 @@ menunggu konfirmasi.
 
 ---
 
-## ✅ Pasca-batch — Dukungan Domain Produksi `https://hardirqu.paduapps.web.id`
+## ✅ Pasca-batch — Dukungan Domain Produksi `https://hadirqu.paduapps.web.id`
 - [x] `config/config.php` — `APP_URL` eksplisit ke domain produksi (BASE_URL selalu benar walau di balik proxy) + deteksi HTTPS proxy-safe (X-Forwarded-Proto/port 443) + `IS_HTTPS`.
 - [x] `includes/auth.php` — cookie session `secure` (https), `httponly`, `samesite=Lax`.
 - [x] **Perbaikan bug manifest PWA**: URL relatif manifest diselesaikan terhadap *lokasi manifest* (`/assets/…`) sehingga `start_url` & ikon salah arah → kini `../index.php`, `../assets/img/…`, plus `scope: "../"` & `id`. Install PWA di domain produksi kini valid.
 - [x] `.htaccess` — MIME `manifest+json`, blokir akses langsung config/includes/database/lib, blok opsional force-HTTPS & redirect kanonik.
 - [x] API (`api/API.md`) — base URL produksi terdokumentasi; CORS `*` (token-based, bukan cookie) sudah mendukung domain.
-- [x] Firmware ESP32 — `defaultServerUrl = https://hardirqu.paduapps.web.id` + dukungan HTTPS (`setInsecure()` untuk koneksi TLS tanpa CA pinning).
+- [x] Firmware ESP32 — `defaultServerUrl = https://hadirqu.paduapps.web.id` + dukungan HTTPS (`setInsecure()` untuk koneksi TLS tanpa CA pinning).
 
 **Status:** Selesai & di-push.
 - [ ] CRUD data Group (nama, alamat, telp, logo).
