@@ -51,6 +51,16 @@ function tgl_id(string $datetime, bool $withTime = false): string
 }
 
 /**
+ * Nama bulan penuh (Indonesia), 1–12.
+ */
+function nama_bulan_id(int $month): string
+{
+    static $bulan = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                     'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    return $bulan[$month] ?? '';
+}
+
+/**
  * Hitung selisih menit antara dua waktu (absolut).
  */
 function diff_minutes(string $a, string $b): int

@@ -19,3 +19,4 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/activity_log.php';
 require_once __DIR__ . '/notif.php';     // helper WhatsApp Fonnte
 require_once __DIR__ . '/presence.php';  // helper pencatatan presensi (web/api/terminal)
+require_once __DIR__ . '/calendar.php';  // helper kalender jadwal (dashboard & halaman jadwal)

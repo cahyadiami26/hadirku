@@ -17,6 +17,13 @@ $todayIn = $r ? (int)$r['c'] : 0;
 $r = db_row("SELECT COUNT(*) c FROM leave_requests WHERE group_id = ? AND status = 'pending'", 'i', [$gid]);
 $pending = $r ? (int)$r['c'] : 0;
 
+// Kalender jadwal (semua bagian & per-orang) — bulan berjalan, bisa dinavigasi
+$calYear  = isset($_GET['cy']) ? (int) $_GET['cy'] : (int) date('Y');
+$calMonth = isset($_GET['cm']) ? (int) $_GET['cm'] : (int) date('n');
+$cal = hq_calendar_events($gid, ['year' => $calYear, 'month' => $calMonth]);
+$calPrev = http_build_query(['cy' => $cal['month'] == 1  ? $cal['year'] - 1 : $cal['year'], 'cm' => $cal['month'] == 1  ? 12 : $cal['month'] - 1]);
+$calNext = http_build_query(['cy' => $cal['month'] == 12 ? $cal['year'] + 1 : $cal['year'], 'cm' => $cal['month'] == 12 ? 1  : $cal['month'] + 1]);
+
 $pageTitle = 'Dashboard ' . ($g ? $g['name'] : 'Admin');
 $active = 'dashboard';
 require_once __DIR__ . '/../includes/header.php';
@@ -49,5 +56,17 @@ require_once __DIR__ . '/../includes/header.php';
         <div class="divider"></div>
         <p class="muted">Pastikan terminal sudah terdaftar (HWID) dan seting presensi/geofence sudah sesuai sebelum karyawan mulai presensi.</p>
     </div>
+</div>
+
+<div class="card" style="margin-top:18px;">
+    <div class="page-head">
+        <h2 style="margin:0;">Kalender Jadwal — <?= e(nama_bulan_id($cal['month']) . ' ' . $cal['year']) ?></h2>
+        <div class="row">
+            <a class="btn secondary" href="?<?= e($calPrev) ?>">‹</a>
+            <a class="btn secondary" href="?<?= e($calNext) ?>">›</a>
+        </div>
+    </div>
+    <?php hq_render_calendar($cal['events'], $cal['monthStart']); ?>
+    <p class="muted" style="margin-top:10px;">Semua bagian &amp; per-orang. Chip <b>tebal + garis bawah</b> = penugasan per orang; lainnya = per divisi. Kelola di <a href="<?= e(BASE_URL) ?>/admin/schedules.php">Jadwal/Shift</a>.</p>
 </div>
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

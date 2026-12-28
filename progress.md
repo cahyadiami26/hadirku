@@ -125,6 +125,16 @@ menunggu konfirmasi.
 
 ---
 
+## ✅ Penambahan — Kalender Jadwal di Dashboard Admin & Anggota
+- [x] `includes/calendar.php` (baru, dimuat bootstrap): `hq_calendar_events()` (ekspansi penugasan → tanggal per bulan; mode per-orang atau semua) & `hq_render_calendar()` (grid 7 kolom + chip `Shift · target`, per-orang tebal/garis bawah, highlight hari ini).
+- [x] **Dashboard admin** — kartu "Kalender Jadwal" (semua bagian & per-orang) + navigasi bulan (‹ ›) via `?cy=&cm=`.
+- [x] **Dashboard karyawan** — kartu "Kalender Jadwal Saya" (gabungan jadwal individu + divisi yang mengikat dia) + navigasi bulan.
+- [x] Helper `nama_bulan_id()` — judul kalender berbahasa Indonesia; dipakai juga di halaman Jadwal admin & karyawan (konsisten).
+
+**Status:** Selesai & di-push.
+
+---
+
 ## 🔧 Hotfix — Master Divisi/Bagian + perbaikan jadwal & kalendar
 - **Fitur baru: master Divisi/Bagian per group.**
   - Tabel baru `divisions` (unik per group) di `install.sql` + `database/upgrade_1_divisions.sql` untuk DB yang sudah jalan (sekalian seed otomatis dari nilai `members.divisi` yang ada).

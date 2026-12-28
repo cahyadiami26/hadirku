@@ -256,7 +256,7 @@ require_once __DIR__ . '/../includes/header.php';
 <!-- Calendar: semua bagian & per-orang -->
 <div class="card" style="margin-top:18px;">
     <div class="page-head">
-        <h2 style="margin:0;">Kalender Jadwal — <?= e(date('F Y', $monthStart)) ?></h2>
+        <h2 style="margin:0;">Kalender Jadwal — <?= e(nama_bulan_id($month) . ' ' . $year) ?></h2>
         <form method="get" class="row">
             <a class="btn secondary" href="?filter=<?= urlencode($filter) ?>&y=<?= $month==1?$year-1:$year ?>&m=<?= $month==1?12:$month-1 ?>">‹</a>
             <a class="btn secondary" href="?filter=<?= urlencode($filter) ?>&y=<?= $month==12?$year+1:$year ?>&m=<?= $month==12?1:$month+1 ?>">›</a>

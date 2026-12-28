@@ -38,7 +38,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 <div class="card">
     <div class="page-head">
-        <h2 style="margin:0;">Kalender Jadwal — <?= e(date('F Y', mktime(0,0,0,$month,1,$year))) ?></h2>
+        <h2 style="margin:0;">Kalender Jadwal — <?= e(nama_bulan_id($month) . ' ' . $year) ?></h2>
         <div class="row">
             <a class="btn secondary" href="?y=<?= $month==1?$year-1:$year ?>&m=<?= $month==1?12:$month-1 ?>">‹</a>
             <a class="btn secondary" href="?y=<?= $month==12?$year+1:$year ?>&m=<?= $month==12?1:$month+1 ?>">›</a>
