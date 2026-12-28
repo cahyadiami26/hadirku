@@ -100,6 +100,14 @@ Buka `http://domain-anda/index.php`.
 
 > ⚠️ Segera ganti password setelah login pertama.
 
+> 🔧 **Tidak bisa login superadmin?** Jika database sudah di-import dari versi
+> `install.sql` sebelum perbaikan (hash seed awal ternyata bukan hash dari
+> `admin1234`), jalankan sekali:
+> ```bash
+> mysql -u root -p hadirku < database/fix_superadmin_password.sql
+> ```
+> Instalasi baru tidak memerlukan ini.
+
 ---
 
 ## Struktur Folder

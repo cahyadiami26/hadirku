@@ -122,12 +122,14 @@ menunggu konfirmasi.
 - [x] Firmware ESP32 — `defaultServerUrl = https://hadirqu.paduapps.web.id` + dukungan HTTPS (`setInsecure()` untuk koneksi TLS tanpa CA pinning).
 
 **Status:** Selesai & di-push.
-- [ ] CRUD data Group (nama, alamat, telp, logo).
-- [ ] CRUD data Admin Group (username, password, nama, email, telp).
-- [ ] Lihat data Anggota group.
-- [ ] Rekap data group (harian/mingguan/bulanan/custom).
-- [ ] Seting kompresi image selfie (kualitas) → simpan ke `group_settings`.
 
 ---
 
-## 📋 Batch 4+ — lihat `projects.md` bagian 8.
+## 🔧 Hotfix — Login superadmin gagal
+- **Penyebab:** seed hash bcrypt di `database/install.sql` (`$2y$10$92IXUNpkjO0r…`) ternyata hash dari password `'password'` (hash contoh yang umum di dokumentasi), **bukan** `'admin1234'` — diverifikasi secara komputasi (bcrypt).
+- **Perbaikan:**
+  - `database/install.sql` — seed diganti hash `admin1234` yang benar (`$2y$10$llTsq/UlG7GJNdPi/fUJjOo7rnhx4/csrM0VfBmsrvEo453b4rPv6`).
+  - `database/fix_superadmin_password.sql` — UPDATE untuk database yang **sudah** di-import sebelumnya.
+  - `README.md` — catatan perbaikan pada langkah instalasi.
+
+**Status:** Selesai & di-push.

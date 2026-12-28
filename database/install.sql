@@ -293,11 +293,13 @@ CREATE TABLE `global_settings` (
 -- Seed: 1 superadmin awal (username: superadmin / pass: admin1234)
 -- Ganti password segera setelah login pertama.
 -- Hash bcrypt: password_hash('admin1234', PASSWORD_BCRYPT)
+-- NB: hash lama ($2y$10$92IXUNpkjO0rOQ5byMi.Ye...) ternyata hash dari
+--     password 'password' (contoh umum di dokumentasi) — sudah dikoreksi.
 -- ------------------------------------------------------------
 INSERT INTO `superadmin` (`username`, `password`, `name`, `email`)
 VALUES (
   'superadmin',
-  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+  '$2y$10$llTsq/UlG7GJNdPi/fUJjOo7rnhx4/csrM0VfBmsrvEo453b4rPv6',
   'Super Administrator',
   'admin@hadirqu.app'
 );
