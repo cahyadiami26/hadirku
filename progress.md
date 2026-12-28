@@ -58,7 +58,17 @@ menunggu konfirmasi.
 
 ---
 
-## ⏳ Batch 6 (berikutnya) — Admin: Rekap & Cetak PDF (domPDF), Notif WhatsApp otomatis
+## ✅ Batch 6 — Admin: Rekap & Cetak PDF, Helper Notifikasi WhatsApp
+- [x] `includes/rekap.php` — helper rekap (harian/mingguan/bulanan/custom, per anggota/keseluruhan).
+- [x] `admin/rekap.php` — tabel rekap + detail presensi per anggota.
+- [x] `admin/print.php` — cetak PDF via domPDF (kop logo group, periode, tabel rekap).
+- [x] `includes/notif.php` — helper Fonnte (notify_group, notify_attendance, notify_leave_request, notify_leave_result).
+
+**Status:** Selesai & di-push.
+
+---
+
+## ⏳ Batch 7 (berikutnya) — Karyawan PWA: kehadiran, jadwal calendar, presensi ponsel, ijin/approval
 - [ ] CRUD data Group (nama, alamat, telp, logo).
 - [ ] CRUD data Admin Group (username, password, nama, email, telp).
 - [ ] Lihat data Anggota group.
