@@ -125,6 +125,18 @@ menunggu konfirmasi.
 
 ---
 
+## 🔧 Hotfix — Tambah/edit anggota gagal: FK constraint `fk_members_atasan` (fatal error)
+- **Gejala:** fatal error `Cannot add or update a child row: a foreign key constraint fails … fk_members_atasan` saat menyimpan anggota (log error di produksi).
+- **Penyebab:** `admin/members.php` mengirim `atasan_id = 0` ketika "— Tidak ada —" dipilih, padahal kolom `members.atasan_id` adalah FK ke `members(id)` yang hanya menerima nilai valid atau `NULL` — `0` bukan id yang ada.
+- **Perbaikan:**
+  - `0`/kosong kini dikonversi ke `NULL` (INSERT & kedua jalur UPDATE).
+  - Validasi baru: atasan yang dipilih harus anggota group yang sama dan tidak boleh diri sendiri.
+  - Audit kolom FK nullable lain (`schedule_assignments.member_id`, `attendance.terminal_id`) — sudah benar sejak awal.
+
+**Status:** Selesai & di-push.
+
+---
+
 ## 🔧 Hotfix — Simpan Geofence error "Nama group wajib diisi"
 - **Penyebab:** `admin/settings.php` memiliki dua form (data group/mode presensi & geofence) yang sama-sama POST dengan tombol `name="save"`, sementara handler satu-satunya memvalidasi field `name` yang tidak ada di form geofence → selalu error.
 - **Bug sekunder yang ikut diperbaiki:** form pertama (tanpa field geofence) sempat menimpa `geofence_lat/lng` menjadi 0 karena membaca field yang tidak dikirim.

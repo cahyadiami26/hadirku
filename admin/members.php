@@ -42,23 +42,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $d = db_row("SELECT id FROM members WHERE group_id=? AND (rfid1=? OR rfid2=?) AND id<>?", 'issi', [$gid, $rfid2, $rfid2, $edit ? $edit['id'] : 0]);
                 if ($d) $error = 'RFID2 sudah dipakai anggota lain.';
             }
+            // Atasan: 0/kosong = tanpa atasan (NULL) — kolom FK hanya menerima NULL, bukan 0.
+            // Atasan harus anggota group yang sama & bukan diri sendiri.
+            $atasanId = null;
+            if (!isset($error) && $atasan > 0) {
+                $chk = db_row("SELECT id FROM members WHERE id = ? AND group_id = ?", 'ii', [$atasan, $gid]);
+                if (!$chk) {
+                    $error = 'Atasan yang dipilih tidak ditemukan di group ini.';
+                } elseif ($edit && $atasan === (int) $edit['id']) {
+                    $error = 'Anggota tidak dapat menjadi atasan dirinya sendiri.';
+                } else {
+                    $atasanId = $atasan;
+                }
+            }
             if (!isset($error)) {
                 if ($edit) {
                     $old = $edit;
                     if ($password !== '') {
                         $hash = hash_pass($password);
                         db_query("UPDATE members SET name=?,address=?,phone=?,email=?,jabatan=?,divisi=?,atasan_id=?,rfid1=?,rfid2=?,password=? WHERE id=? AND group_id=?",
-                            'ssssssisssi', [$name,$address,$phone,$email,$jabatan,$divisi,$atasan,$rfid1,$rfid2,$hash,$edit['id'],$gid]);
+                            'ssssssisssi', [$name,$address,$phone,$email,$jabatan,$divisi,$atasanId,$rfid1,$rfid2,$hash,$edit['id'],$gid]);
                     } else {
                         db_query("UPDATE members SET name=?,address=?,phone=?,email=?,jabatan=?,divisi=?,atasan_id=?,rfid1=?,rfid2=? WHERE id=? AND group_id=?",
-                            'ssssssissi', [$name,$address,$phone,$email,$jabatan,$divisi,$atasan,$rfid1,$rfid2,$edit['id'],$gid]);
+                            'ssssssissi', [$name,$address,$phone,$email,$jabatan,$divisi,$atasanId,$rfid1,$rfid2,$edit['id'],$gid]);
                     }
                     log_activity('admin', $u['id'], 'update', 'members', $edit['id'], $old, ['name'=>$name,'rfid1'=>$rfid1], $gid);
                 } else {
                     $hash = hash_pass($password);
                     $mid = db_insert("INSERT INTO members (group_id,name,address,phone,email,jabatan,divisi,atasan_id,rfid1,rfid2,password,created_by)
                                      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-                        'issssssisssi', [$gid,$name,$address,$phone,$email,$jabatan,$divisi,$atasan,$rfid1,$rfid2,$hash,$u['id']]);
+                        'issssssisssi', [$gid,$name,$address,$phone,$email,$jabatan,$divisi,$atasanId,$rfid1,$rfid2,$hash,$u['id']]);
                     log_activity('admin', $u['id'], 'create', 'members', $mid, null, ['name'=>$name,'rfid1'=>$rfid1], $gid);
                 }
                 redirect(BASE_URL . '/admin/members.php');
