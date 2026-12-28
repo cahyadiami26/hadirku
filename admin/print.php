@@ -31,13 +31,62 @@ $t = $data['totals'];
 
 // ---------- Bangun HTML laporan (dipakai PDF & fallback) ----------
 // Logo group (upload admin di Seting Group):
-//   - domPDF memakai path FILE lokal (chroot = ROOT_PATH)
-//   - fallback cetak browser memakai URL (realpath bukan URL → tidak tampil di browser)
+//   - domPDF: sematkan sebagai DATA URI base64 (paling aman — domPDF versi lama
+//     menganggap path absolut sebagai URL relatif → 404). Konversi ke PNG via GD
+//     agar jpg/png/webp semuanya aman dirender domPDF.
+//   - fallback cetak browser: cukup URL biasa.
 $logoFile = null;
-if (!empty($g['logo']) && file_exists(UPLOADS_PATH . '/logos/' . $g['logo'])) {
+if (!empty($g['logo']) && is_file(UPLOADS_PATH . '/logos/' . $g['logo'])) {
     $logoFile = UPLOADS_PATH . '/logos/' . $g['logo'];
 }
-$logoPdfTag = $logoFile ? '<img src="' . realpath($logoFile) . '" style="height:54px;">' : '';
+
+$logoPdfTag = '';
+if ($logoFile && extension_loaded('gd')) {
+    // Ubah ukuran + re-encode ke PNG (didukung penuh domPDF)
+    $info = @getimagesize($logoFile);
+    if ($info) {
+        [$w, $h, $type] = $info;
+        $src = match ($type) {
+            IMAGETYPE_JPEG => @imagecreatefromjpeg($logoFile),
+            IMAGETYPE_PNG  => @imagecreatefrompng($logoFile),
+            IMAGETYPE_WEBP => (function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($logoFile) : false),
+            IMAGETYPE_GIF  => @imagecreatefromgif($logoFile),
+            default => false,
+        };
+        if ($src) {
+            $scale = min(1, 300 / max($w, $h)); // kop cukup 300px
+            $nw = max(1, (int) ($w * $scale));
+            $nh = max(1, (int) ($h * $scale));
+            $dst = imagecreatetruecolor($nw, $nh);
+            imagealphablending($dst, false);
+            imagesavealpha($dst, true);
+            $transparent = imagecolorallocatealpha($dst, 0, 0, 0, 127);
+            imagefilledrectangle($dst, 0, 0, $nw, $nh, $transparent);
+            imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
+            $cacheDir = UPLOADS_PATH . '/dompdf_cache';
+            if (!is_dir($cacheDir)) { @mkdir($cacheDir, 0755, true); }
+            $pngPath = $cacheDir . '/logo_embed.png';
+            if (@imagepng($dst, $pngPath, 6)) {
+                $bin = @file_get_contents($pngPath);
+                if ($bin !== false) {
+                    $logoPdfTag = '<img src="data:image/png;base64,' . base64_encode($bin) . '" style="height:54px;">';
+                }
+            }
+            imagedestroy($dst);
+            imagedestroy($src);
+        }
+    }
+}
+if ($logoPdfTag === '' && $logoFile) {
+    // Tanpa GD: sematkan bytes asli bila mime didukung domPDF
+    $bin = @file_get_contents($logoFile);
+    if ($bin !== false) {
+        $mime = function_exists('mime_content_type') ? (mime_content_type($logoFile) ?: 'image/jpeg') : 'image/jpeg';
+        if (in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) {
+            $logoPdfTag = '<img src="data:' . $mime . ';base64,' . base64_encode($bin) . '" style="height:54px;">';
+        }
+    }
+}
 $logoWebTag = $logoFile ? '<img src="' . e(UPLOADS_URL . '/logos/' . $g['logo']) . '" style="height:54px;">' : '';
 
 $rows = '';

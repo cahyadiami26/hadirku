@@ -125,6 +125,14 @@ menunggu konfirmasi.
 
 ---
 
+## 🔧 Hotfix — Logo tidak muncul di PDF cetak (URL jadi `domain/home/asiaraya/...`)
+- **Penyebab:** domPDF menganggap `src="realpath(...)"` (path absolut filesystem) sebagai URL relatif → di-resolve menjadi `https://domain/home/asiaraya/.../uploads/...` → 404 → kop tanpa logo.
+- **Perbaikan:** logo untuk domPDF kini **disematkan sebagai data-URI base64** — di-resize ≤300px & re-encode ke PNG via GD (jpg/png/webp/gif semua aman); tanpa GD fallback sematkan bytes asli bila mime didukung. Jalur fallback cetak browser tetap memakai URL.
+
+**Status:** Selesai & di-push.
+
+---
+
 ## ✅ Penambahan — Logo Group di Dashboard & Kop Cetak
 - [x] **Chip topbar** (semua halaman admin/karyawan): memakai **logo group** yang diupload di Seting Group (fallback: ikon domain bila belum ada).
 - [x] **Dashboard admin → kartu Profil Group**: logo group ditampilkan di atas nama group.
