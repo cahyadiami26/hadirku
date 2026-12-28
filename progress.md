@@ -38,7 +38,16 @@ menunggu konfirmasi.
 
 ---
 
-## ⏳ Batch 3 (berikutnya) — Modul Superadmin
+## ✅ Batch 4 — Admin: Terminal, Toleransi, Mode Presensi, Geofence, Data Group
+- [x] `admin/terminals.php` — CRUD terminal (HWID 4-hex unik, nama, lokasi, status).
+- [x] `admin/settings.php` — seting data group (nama/alamat/telp/logo kop), toleransi keterlambatan, mode presensi (terminal/phone/both), geofence GPS (lat/lng/radius).
+- [x] Pencatatan ke `activity_log` pada setiap perubahan.
+
+**Status:** Selesai & di-push.
+
+---
+
+## ⏳ Batch 5 (berikutnya) — Admin: Jadwal/Shift, CRUD Anggota, Perubahan Kartu, Fonnte
 - [ ] CRUD data Group (nama, alamat, telp, logo).
 - [ ] CRUD data Admin Group (username, password, nama, email, telp).
 - [ ] Lihat data Anggota group.
