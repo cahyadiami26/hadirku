@@ -14,14 +14,12 @@ if (!$gs) { // jaga-jaga
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save'])) {
+    // Simpan data group + toleransi + mode presensi (TIDAK menyentuh kolom geofence)
     $name    = trim($_POST['name'] ?? '');
     $address = trim($_POST['address'] ?? '');
     $phone   = trim($_POST['phone'] ?? '');
     $tol     = (int) ($_POST['tolerance_minutes'] ?? 15);
     $mode    = in_array($_POST['presence_mode'] ?? '', ['terminal','phone','both']) ? $_POST['presence_mode'] : 'both';
-    $glat    = $_POST['geofence_lat'] !== '' ? (float) $_POST['geofence_lat'] : null;
-    $glng    = $_POST['geofence_lng'] !== '' ? (float) $_POST['geofence_lng'] : null;
-    $grad   = (int) ($_POST['geofence_radius'] ?? 100);
 
     if ($name === '') { $error = 'Nama group wajib diisi.'; }
     else {
@@ -38,8 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save'])) {
             $oldG = $g; $oldS = $gs;
             db_query("UPDATE groups SET name=?, address=?, phone=?, logo=? WHERE id=?",
                 'ssssi', [$name, $address, $phone, $logo, $gid]);
-            db_query("UPDATE group_settings SET tolerance_minutes=?, presence_mode=?, geofence_lat=?, geofence_lng=?, geofence_radius=? WHERE group_id=?",
-                'isddii', [$tol, $mode, $glat, $glng, $grad, $gid]);
+            db_query("UPDATE group_settings SET tolerance_minutes=?, presence_mode=? WHERE group_id=?",
+                'isi', [$tol, $mode, $gid]);
             log_activity('admin', $u['id'], 'update', 'groups', $gid, $oldG, ['name'=>$name,'address'=>$address,'phone'=>$phone], $gid);
             log_activity('admin', $u['id'], 'update', 'group_settings', $gid, $oldS, ['tolerance_minutes'=>$tol,'presence_mode'=>$mode], $gid);
             $saved = true;
@@ -49,13 +47,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save'])) {
     }
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_geofence'])) {
+    // Simpan geofence saja (form terpisah)
+    $latStr = trim($_POST['geofence_lat'] ?? '');
+    $lngStr = trim($_POST['geofence_lng'] ?? '');
+    $grad   = max(1, (int) ($_POST['geofence_radius'] ?? 100));
+
+    if (($latStr === '') !== ($lngStr === '')) {
+        $error = 'Latitude dan longitude harus diisi keduanya — atau dikosongkan keduanya untuk menonaktifkan geofence.';
+    } else {
+        $glat = $latStr === '' ? null : (float) $latStr;
+        $glng = $lngStr === '' ? null : (float) $lngStr;
+        $oldS = $gs;
+        db_query("UPDATE group_settings SET geofence_lat=?, geofence_lng=?, geofence_radius=? WHERE group_id=?",
+            'ddii', [$glat, $glng, $grad, $gid]);
+        log_activity('admin', $u['id'], 'update', 'group_settings', $gid, $oldS,
+            ['geofence_lat'=>$glat,'geofence_lng'=>$glng,'geofence_radius'=>$grad], $gid);
+        $savedGeo = true;
+        $gs = db_row("SELECT * FROM group_settings WHERE group_id = ?", 'i', [$gid]);
+    }
+}
+
 $pageTitle = 'Seting Group';
 $active = 'settings';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <?php if (isset($error)): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?>
-<?php if (isset($saved)): ?><div class="alert success">Seting group disimpan.</div><?php endif; ?>
+<?php if (isset($saved)): ?><div class="alert success">Seting group & mode presensi disimpan.</div><?php endif; ?>
+<?php if (isset($savedGeo)): ?><div class="alert success">Seting geofence disimpan.</div><?php endif; ?>
 
 <div class="grid grid-2">
     <div class="card">
@@ -98,7 +118,7 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
             <div class="field"><label>Radius (meter)</label><input type="number" name="geofence_radius" min="1" value="<?= e($gs['geofence_radius'] ?? 100) ?>"></div>
             <p class="muted">Tip: buka Google Maps di lokasi kantor, klik kanan → salin koordinat.</p>
-            <button class="btn" type="submit" name="save">Simpan Geofence</button>
+            <button class="btn" type="submit" name="save_geofence">Simpan Geofence</button>
         </form>
     </div>
 </div>

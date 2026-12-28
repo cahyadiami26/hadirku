@@ -125,7 +125,12 @@ menunggu konfirmasi.
 
 ---
 
-## 🔧 Hotfix — Login superadmin gagal
+## 🔧 Hotfix — Simpan Geofence error "Nama group wajib diisi"
+- **Penyebab:** `admin/settings.php` memiliki dua form (data group/mode presensi & geofence) yang sama-sama POST dengan tombol `name="save"`, sementara handler satu-satunya memvalidasi field `name` yang tidak ada di form geofence → selalu error.
+- **Bug sekunder yang ikut diperbaiki:** form pertama (tanpa field geofence) sempat menimpa `geofence_lat/lng` menjadi 0 karena membaca field yang tidak dikirim.
+- **Perbaikan:** handler dipisah — `save` (data group + toleransi + mode, hanya update kolom terkait) dan `save_geofence` (khusus geofence, tanpa validasi nama) + validasi lat/lng harus lengkap keduanya atau kosong keduanya.
+
+**Status:** Selesai & di-push.
 - **Penyebab:** seed hash bcrypt di `database/install.sql` (`$2y$10$92IXUNpkjO0r…`) ternyata hash dari password `'password'` (hash contoh yang umum di dokumentasi), **bukan** `'admin1234'` — diverifikasi secara komputasi (bcrypt).
 - **Perbaikan:**
   - `database/install.sql` — seed diganti hash `admin1234` yang benar (`$2y$10$llTsq/UlG7GJNdPi/fUJjOo7rnhx4/csrM0VfBmsrvEo453b4rPv6`).
