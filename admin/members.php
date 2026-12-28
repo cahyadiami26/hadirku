@@ -6,6 +6,12 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 $u = require_role('admin');
 $gid = (int) $u['group_id'];
 
+// Kuota anggota (diatur superadmin per group; NULL = tak terbatas)
+$cntRow = db_row("SELECT COUNT(*) c FROM members WHERE group_id = ?", 'i', [$gid]);
+$totalMembers = $cntRow ? (int) $cntRow['c'] : 0;
+$grow = db_row("SELECT max_members FROM groups WHERE id = ?", 'i', [$gid]);
+$maxMembers = ($grow && $grow['max_members']) ? (int) $grow['max_members'] : null;
+
 $action = $_GET['action'] ?? 'list';
 $editId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 $edit = null;
@@ -33,6 +39,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($name === '') { $error = 'Nama wajib diisi.'; }
         elseif (!$edit && $password === '') { $error = 'Password login wajib diisi untuk anggota baru.'; }
+        elseif (!$edit && $maxMembers !== null && $totalMembers >= $maxMembers) {
+            $error = "Kuota anggota penuh (maksimum {$maxMembers} anggota). Hapus anggota atau minta superadmin menaikkan kuota.";
+        }
         else {
             // cek duplikat rfid dalam group
             if ($rfid1 !== '') {
@@ -165,9 +174,18 @@ require_once __DIR__ . '/../includes/header.php';
 <?php endif; ?>
 
 <div class="page-head">
-    <h2 style="margin:0;">Daftar Anggota</h2>
+    <h2 style="margin:0;">Daftar Anggota
+        <?php if ($maxMembers): ?>
+            <span class="badge <?= $totalMembers >= $maxMembers ? 'red' : 'blue' ?>"><?= $totalMembers ?> / <?= $maxMembers ?></span>
+        <?php else: ?>
+            <span class="badge blue"><?= $totalMembers ?></span>
+        <?php endif; ?>
+    </h2>
     <a class="btn" href="<?= e(BASE_URL) ?>/admin/members.php?action=add">+ Anggota Baru</a>
 </div>
+<?php if ($maxMembers && $totalMembers >= $maxMembers): ?>
+<div class="alert error">Kuota anggota penuh (<?= $totalMembers ?> / <?= $maxMembers ?>). Penambahan anggota baru dinonaktifkan — hapus anggota atau minta superadmin menaikkan kuota.</div>
+<?php endif; ?>
 
 <div class="card">
     <div class="table-wrap">

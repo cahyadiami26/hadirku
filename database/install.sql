@@ -31,13 +31,14 @@ CREATE TABLE `superadmin` (
 -- Groups / Institusi
 -- ------------------------------------------------------------
 CREATE TABLE `groups` (
-  `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name`       VARCHAR(150) NOT NULL,
-  `address`    TEXT         NULL,
-  `phone`      VARCHAR(30)  DEFAULT NULL,
-  `logo`       VARCHAR(255) DEFAULT NULL COMMENT 'path file logo di uploads/logos',
-  `created_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `created_by` INT UNSIGNED DEFAULT NULL,
+  `id`          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name`        VARCHAR(150) NOT NULL,
+  `address`     TEXT         NULL,
+  `phone`       VARCHAR(30)  DEFAULT NULL,
+  `logo`        VARCHAR(255) DEFAULT NULL COMMENT 'path file logo di uploads/logos',
+  `max_members` INT UNSIGNED DEFAULT NULL COMMENT 'kuota maksimum anggota; NULL = tak terbatas',
+  `created_at`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by`  INT UNSIGNED DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_groups_name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

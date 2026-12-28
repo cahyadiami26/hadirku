@@ -125,8 +125,16 @@ menunggu konfirmasi.
 
 ---
 
-## ✅ Penambahan — Kalender Jadwal di Dashboard Admin & Anggota
-- [x] `includes/calendar.php` (baru, dimuat bootstrap): `hq_calendar_events()` (ekspansi penugasan → tanggal per bulan; mode per-orang atau semua) & `hq_render_calendar()` (grid 7 kolom + chip `Shift · target`, per-orang tebal/garis bawah, highlight hari ini).
+## ✅ Penambahan — Kuota Maksimum Anggota per Group
+- [x] Kolom baru `groups.max_members` (NULL = tak terbatas) di `install.sql` + `database/upgrade_2_max_members.sql` untuk DB yang sudah jalan.
+- [x] **Superadmin → Data Group:** field "Maksimum Anggota" (kosong = tak terbatas, validasi ≥ 1) pada form tambah/edit; daftar group kini menampilkan kolom **Anggota / Maks** (badge merah "Penuh" saat kuota tercapai).
+- [x] **Admin group:** dashboard menampilkan statistik `Anggota x / maks`; halaman Anggota menampilkan badge `x / maks` + peringatan saat penuh; **penambahan anggota ditolak** bila kuota habis (edit anggota tetap diizinkan).
+
+**Status:** Selesai & di-push.
+
+---
+
+## ✅ Penambahan — Kalender Jadwal di Dashboard Admin & Anggota- [x] `includes/calendar.php` (baru, dimuat bootstrap): `hq_calendar_events()` (ekspansi penugasan → tanggal per bulan; mode per-orang atau semua) & `hq_render_calendar()` (grid 7 kolom + chip `Shift · target`, per-orang tebal/garis bawah, highlight hari ini).
 - [x] **Dashboard admin** — kartu "Kalender Jadwal" (semua bagian & per-orang) + navigasi bulan (‹ ›) via `?cy=&cm=`.
 - [x] **Dashboard karyawan** — kartu "Kalender Jadwal Saya" (gabungan jadwal individu + divisi yang mengikat dia) + navigasi bulan.
 - [x] Helper `nama_bulan_id()` — judul kalender berbahasa Indonesia; dipakai juga di halaman Jadwal admin & karyawan (konsisten).

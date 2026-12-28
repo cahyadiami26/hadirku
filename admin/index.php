@@ -10,6 +10,7 @@ $g  = db_row("SELECT * FROM groups WHERE id = ?", 'i', [$gid]);
 $gs = db_row("SELECT * FROM group_settings WHERE group_id = ?", 'i', [$gid]);
 
 $r = db_row("SELECT COUNT(*) c FROM members WHERE group_id = ?", 'i', [$gid]);   $members = $r ? (int)$r['c'] : 0;
+$maxMembers = !empty($g['max_members']) ? (int) $g['max_members'] : null;
 $r = db_row("SELECT COUNT(*) c FROM terminals WHERE group_id = ?", 'i', [$gid]); $terminals = $r ? (int)$r['c'] : 0;
 $today = today();
 $r = db_row("SELECT COUNT(DISTINCT member_id) c FROM attendance WHERE group_id = ? AND DATE(server_time) = ?", 'is', [$gid, $today]);
@@ -29,7 +30,7 @@ $active = 'dashboard';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 <div class="grid grid-4">
-    <div class="stat indigo"><div class="label">Anggota</div><div class="value"><?= $members ?></div><div class="sub">Karyawan group</div></div>
+    <div class="stat indigo"><div class="label">Anggota</div><div class="value"><?= $members ?><?= $maxMembers ? ' / ' . $maxMembers : '' ?></div><div class="sub">Karyawan group<?= $maxMembers ? ' · maksimum ' . $maxMembers : ' · tanpa batasan' ?></div></div>
     <div class="stat"><div class="label">Terminal</div><div class="value"><?= $terminals ?></div><div class="sub">ESP32 aktif</div></div>
     <div class="stat green"><div class="label">Hadir Hari Ini</div><div class="value"><?= $todayIn ?></div><div class="sub"><?= e(tgl_id($today)) ?></div></div>
     <div class="stat amber"><div class="label">Ijin Pending</div><div class="value"><?= $pending ?></div><div class="sub">Menunggu approval</div></div>
