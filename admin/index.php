@@ -17,6 +17,14 @@ $r = db_row("SELECT COUNT(DISTINCT member_id) c FROM attendance WHERE group_id =
 $todayIn = $r ? (int)$r['c'] : 0;
 $r = db_row("SELECT COUNT(*) c FROM leave_requests WHERE group_id = ? AND status = 'pending'", 'i', [$gid]);
 $pending = $r ? (int)$r['c'] : 0;
+$r = db_row("SELECT COUNT(*) c FROM terminals WHERE group_id = ? AND status = 'active'", 'i', [$gid]);
+$terminalsActive = $r ? (int)$r['c'] : 0;
+
+// Data hero banner (referensi code.html)
+$pctHadir     = $members ? (int) round($todayIn / $members * 100) : 0;
+$pctTerminal  = $terminals ? (int) round($terminalsActive / $terminals * 100) : 0;
+$pctKuota     = $maxMembers ? min(100, (int) round($members / $maxMembers * 100)) : 100;
+$gaugeC = 163.36; // keliling lingkaran r=26 (SVG gauge)
 
 // Kalender jadwal (semua bagian & per-orang) — bulan berjalan, bisa dinavigasi
 $calYear  = isset($_GET['cy']) ? (int) $_GET['cy'] : (int) date('Y');
@@ -29,6 +37,58 @@ $pageTitle = 'Dashboard ' . ($g ? $g['name'] : 'Admin');
 $active = 'dashboard';
 require_once __DIR__ . '/../includes/header.php';
 ?>
+<!-- Hero: ringkasan langsung -->
+<section class="hero">
+    <div>
+        <span class="hero-label">Ringkasan Langsung • <?= e(APP_NAME) ?></span>
+        <div class="hero-title"><?= $todayIn ?> dari <?= $members ?> anggota hadir hari ini</div>
+        <p class="hero-sub">
+            <?= $terminalsActive ?> dari <?= $terminals ?> terminal ESP32 aktif
+            • Mode: <?= e(ucfirst($gs['presence_mode'] ?? 'both')) ?>
+            • Toleransi: <?= (int) ($gs['tolerance_minutes'] ?? 0) ?> menit
+        </p>
+    </div>
+    <div class="hero-clock">
+        <div class="clock js-clock-time"><?= e(date('H:i:s')) ?></div>
+        <div class="date js-clock-date"><?= e(tgl_id(today())) ?> • WIB</div>
+    </div>
+    <div class="gauges">
+        <div class="gauge">
+            <div class="gauge-wrap">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="6" style="color:var(--surface-5);"></circle>
+                    <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"
+                            stroke-dasharray="<?= $gaugeC ?>" stroke-dashoffset="<?= round($gaugeC * (1 - $pctHadir / 100)) ?>" style="color:var(--success);"></circle>
+                </svg>
+                <span class="gauge-val"><?= $pctHadir ?>%</span>
+            </div>
+            <span class="gauge-cap">Hadir</span>
+        </div>
+        <div class="gauge">
+            <div class="gauge-wrap">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="6" style="color:var(--surface-5);"></circle>
+                    <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"
+                            stroke-dasharray="<?= $gaugeC ?>" stroke-dashoffset="<?= round($gaugeC * (1 - $pctTerminal / 100)) ?>" style="color:var(--info);"></circle>
+                </svg>
+                <span class="gauge-val"><?= $pctTerminal ?>%</span>
+            </div>
+            <span class="gauge-cap">Terminal</span>
+        </div>
+        <div class="gauge">
+            <div class="gauge-wrap">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="6" style="color:var(--surface-5);"></circle>
+                    <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"
+                            stroke-dasharray="<?= $gaugeC ?>" stroke-dashoffset="<?= round($gaugeC * (1 - $pctKuota / 100)) ?>" style="color:var(--primary-container);"></circle>
+                </svg>
+                <span class="gauge-val"><?= $maxMembers ? $members . '/' . $maxMembers : $members ?></span>
+            </div>
+            <span class="gauge-cap">Kuota</span>
+        </div>
+    </div>
+</section>
+
 <div class="grid grid-4">
     <div class="stat indigo"><div class="label">Anggota</div><div class="value"><?= $members ?><?= $maxMembers ? ' / ' . $maxMembers : '' ?></div><div class="sub">Karyawan group<?= $maxMembers ? ' · maksimum ' . $maxMembers : ' · tanpa batasan' ?></div></div>
     <div class="stat"><div class="label">Terminal</div><div class="value"><?= $terminals ?></div><div class="sub">ESP32 aktif</div></div>

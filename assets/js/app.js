@@ -28,6 +28,23 @@
     });
   }
 
+  // Jam WIB live: .js-clock (lengkap), .js-clock-time (HH:MM:SS), .js-clock-date (tanggal)
+  function tickClock() {
+    var now = new Date();
+    var dOpt = { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric' };
+    var tOpt = { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+    var dStr, tStr;
+    try { dStr = now.toLocaleDateString('id-ID', dOpt); tStr = now.toLocaleTimeString('id-ID', tOpt); }
+    catch (e) { return; }
+    document.querySelectorAll('.js-clock').forEach(function (el) { el.textContent = dStr + ' • ' + tStr; });
+    document.querySelectorAll('.js-clock-time').forEach(function (el) { el.textContent = tStr; });
+    document.querySelectorAll('.js-clock-date').forEach(function (el) { el.textContent = dStr; });
+  }
+  if (document.querySelector('.js-clock, .js-clock-time')) {
+    tickClock();
+    setInterval(tickClock, 1000);
+  }
+
   // Auto-dismiss alert
   setTimeout(function () {
     document.querySelectorAll('.alert').forEach(function (a) {

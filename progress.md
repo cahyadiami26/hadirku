@@ -125,6 +125,17 @@ menunggu konfirmasi.
 
 ---
 
+## ✅ Restyle UI v2 — mengikuti referensi `code.html` (Material-style)
+- [x] `assets/css/style.css` **ditulis ulang** dengan design tokens referensi: palet surface (#FCF8FF bg + ambient radial gradient, kartu putih border #C7C4D8), primary #3525CD / container #4F46E5, kontainer success/warning/info/error, radius 6–20px, font **Red Hat Text** (judul) + **Instrument Sans** (body) + **Red Hat Mono** (angka/jam). Semua class lama tetap didukung (card, stat, badge, btn, table.data, calendar, login, dll).
+- [x] `includes/header.php` dirombak: **sidebar bergrup** (Ringkasan / Organisasi / Laporan & Integrasi — sesuai peran) dengan **ikon Material Symbols**, sidebar footer avatar inisial + peran + tombol logout; **topbar baru** (brand fingerprint HADIRQU, judul halaman, chip nama group + **jam WIB live**, avatar).
+- [x] `assets/js/app.js` — jam WIB real-time (`.js-clock`, `.js-clock-time`, `.js-clock-date`).
+- [x] **Dashboard admin** — hero banner "X dari Y anggota hadir hari ini" + jam besar + **3 gauge SVG** (Hadir %, Terminal aktif %, Kuota anggota).
+- [x] Halaman login ikut mengikuti gaya baru (kartu putih, role-tabs pill, ambient gradient).
+
+**Status:** Selesai & di-push.
+
+---
+
 ## ✅ Penambahan — Kuota Maksimum Anggota per Group
 - [x] Kolom baru `groups.max_members` (NULL = tak terbatas) di `install.sql` + `database/upgrade_2_max_members.sql` untuk DB yang sudah jalan.
 - [x] **Superadmin → Data Group:** field "Maksimum Anggota" (kosong = tak terbatas, validasi ≥ 1) pada form tambah/edit; daftar group kini menampilkan kolom **Anggota / Maks** (badge merah "Penuh" saat kuota tercapai).
