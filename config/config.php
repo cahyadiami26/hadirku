@@ -63,6 +63,10 @@ define('MAX_LOGO_SIZE', 2 * 1024 * 1024);   // 2 MB
 define('MAX_SELFIE_SIZE', 3 * 1024 * 1024);  // 3 MB
 define('ALLOWED_IMG', ['image/jpeg', 'image/png', 'image/webp']);
 
+// Logo brand aplikasi (file di uploads/logos/) — dipakai di sidebar & halaman login.
+// Bila file tidak ada, otomatis fallback ke teks "HQ".
+define('BRAND_LOGO_FILE', 'logo_hadirqu.png');
+
 // --- Session ---
 define('SESSION_NAME', 'HADIRQU_SESS');
 define('SESSION_LIFETIME', 60 * 60 * 8); // 8 jam

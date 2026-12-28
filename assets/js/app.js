@@ -2,11 +2,38 @@
 (function () {
   'use strict';
 
-  // Toggle sidebar pada mobile
+  // ---------- Sidebar mobile (burger) ----------
+  // Satu handler saja: burger = buka/tutup (ikon menu <-> close),
+  // klik di luar sidebar = tutup, pilih item menu = tutup.
+  var app = document.querySelector('.app');
+  function setBurger(open) {
+    var icon = document.querySelector('.menu-toggle .ms');
+    if (icon) icon.textContent = open ? 'close' : 'menu';
+    var btn = document.querySelector('.menu-toggle');
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function closeNav() {
+    if (!app) return;
+    app.classList.remove('nav-open');
+    setBurger(false);
+  }
   document.addEventListener('click', function (e) {
-    if (e.target && e.target.classList && e.target.classList.contains('menu-toggle')) {
-      document.querySelector('.app')?.classList.toggle('nav-open');
+    if (!app) return;
+    var btn = e.target.closest ? e.target.closest('.menu-toggle') : null;
+    if (btn) {
+      var opened = app.classList.toggle('nav-open');
+      setBurger(opened);
+      return;
     }
+    // klik di luar sidebar saat menu terbuka → tutup
+    if (app.classList.contains('nav-open') && !e.target.closest('.sidebar')) {
+      closeNav();
+    }
+  });
+  document.querySelectorAll('.nav-item').forEach(function (a) {
+    a.addEventListener('click', function () {
+      if (window.matchMedia('(max-width: 760px)').matches) closeNav();
+    });
   });
 
   // Konfirmasi aksi hapus / penting

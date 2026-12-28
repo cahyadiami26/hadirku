@@ -125,6 +125,14 @@ menunggu konfirmasi.
 
 ---
 
+## ✅ Penambahan — Brand Logo (sidebar & login) + Perbaikan Burger Menu
+- [x] `uploads/logos/logo_hadirqu.png` (konstanta `BRAND_LOGO_FILE` di `config/config.php`) dipakai sebagai **brand logo di sidebar** & **halaman login**; fallback otomatis ke teks "HQ" bila file tidak ada (class `has-img` → latar transparan, logo `object-fit: contain`).
+- [x] **Bug burger diperbaiki**: inline `onclick` di tombol DAN listener `app.js` sama-sama men-toggle → saling meniadakan (menu tak berfungsi). Kini satu handler saja: ikon berubah `menu ⇄ close`, `aria-expanded` diupdate, **klik di luar sidebar menutup menu**, memilih item menu menutup (mobile), tombol punya `aria-controls`.
+
+**Status:** Selesai & di-push.
+
+---
+
 ## 🔧 Hotfix — Logo tidak muncul di PDF cetak (URL jadi `domain/home/asiaraya/...`)
 - **Penyebab:** domPDF menganggap `src="realpath(...)"` (path absolut filesystem) sebagai URL relatif → di-resolve menjadi `https://domain/home/asiaraya/.../uploads/...` → 404 → kop tanpa logo.
 - **Perbaikan:** logo untuk domPDF kini **disematkan sebagai data-URI base64** — di-resize ≤300px & re-encode ke PNG via GD (jpg/png/webp/gif semua aman); tanpa GD fallback sematkan bytes asli bila mime didukung. Jalur fallback cetak browser tetap memakai URL.

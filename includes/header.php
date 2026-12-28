@@ -96,6 +96,10 @@ foreach (preg_split('/\s+/', trim($u['name'])) as $w) {
     if (mb_strlen($initials) >= 2) break;
 }
 if ($initials === '') $initials = 'HQ';
+
+// Logo brand (uploads/logos/logo_hadirqu.png) — fallback teks HQ bila tidak ada
+$brandLogoHas = is_file(UPLOADS_PATH . '/logos/' . BRAND_LOGO_FILE);
+$brandLogoUrl = UPLOADS_URL . '/logos/' . BRAND_LOGO_FILE;
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -113,13 +117,17 @@ if ($initials === '') $initials = 'HQ';
     <aside class="sidebar">
         <div>
             <div class="brand">
-                <span class="brand-logo">HQ</span>
+                <span class="brand-logo<?= $brandLogoHas ? ' has-img' : '' ?>">
+                    <?php if ($brandLogoHas): ?>
+                        <img src="<?= e($brandLogoUrl) ?>" alt="Logo <?= e(APP_NAME) ?>">
+                    <?php else: ?>HQ<?php endif; ?>
+                </span>
                 <div>
                     <div class="brand-name"><?= e(APP_NAME) ?></div>
                     <div class="brand-role"><?= e($roleLabel) ?></div>
                 </div>
             </div>
-            <nav class="nav" aria-label="Menu utama HadirQu">
+            <nav class="nav" id="sidebarNav" aria-label="Menu utama HadirQu">
                 <?php foreach ($navSections as $secLabel => $keys): ?>
                     <div class="nav-sec">
                         <p class="nav-label"><?= e($secLabel) ?></p>
@@ -150,7 +158,7 @@ if ($initials === '') $initials = 'HQ';
     </aside>
     <main class="main">
         <header class="topbar">
-            <button class="menu-toggle" onclick="document.querySelector('.app').classList.toggle('nav-open')" aria-label="Buka menu">
+            <button class="menu-toggle" aria-label="Buka / tutup menu" aria-expanded="false" aria-controls="sidebarNav">
                 <span class="ms" aria-hidden="true">menu</span>
             </button>
             <div class="topbar-brand">

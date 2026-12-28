@@ -61,7 +61,15 @@ $role = $role ?? 'admin';
 <body>
 <div class="login-wrap">
     <div class="login-card">
-        <div class="brand-logo">HQ</div>
+        <?php
+        $brandLogoHas = is_file(UPLOADS_PATH . '/logos/' . BRAND_LOGO_FILE);
+        $brandLogoUrl = UPLOADS_URL . '/logos/' . BRAND_LOGO_FILE;
+        ?>
+        <div class="brand-logo<?= $brandLogoHas ? ' has-img' : '' ?>">
+            <?php if ($brandLogoHas): ?>
+                <img src="<?= e($brandLogoUrl) ?>" alt="Logo <?= e(APP_NAME) ?>">
+            <?php else: ?>HQ<?php endif; ?>
+        </div>
         <h1><?= e(APP_NAME) ?></h1>
         <p class="tag"><?= e(APP_TAGLINE) ?></p>
 

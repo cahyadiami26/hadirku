@@ -138,6 +138,8 @@ b { font-weight: 600; }
     font-family: 'Red Hat Text', sans-serif; font-weight: 700; font-size: 14px;
     flex-shrink: 0;
 }
+.brand-logo.has-img { background: transparent; overflow: hidden; }
+.brand-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .brand-name { font-family: 'Red Hat Text', sans-serif; font-weight: 700; font-size: 15px; line-height: 1.2; }
 .brand-role {
     font-size: 12px; font-weight: 600; letter-spacing: .4px;
@@ -495,6 +497,7 @@ td.empty { text-align: center; color: var(--on-surface-variant); padding: 24px; 
 .login-card h1 { font-size: 24px; letter-spacing: -.5px; margin: 14px 0 2px; text-align: center; }
 .login-card .tag { text-align: center; color: var(--on-surface-variant); font-size: 13px; margin-top: 0; }
 .login-card .brand-logo { margin: 0 auto; display: flex; width: 44px; height: 44px; font-size: 16px; }
+.login-card .brand-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .role-tabs {
     display: flex; gap: 4px;
     background: var(--surface-3);
