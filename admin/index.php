@@ -99,6 +99,12 @@ require_once __DIR__ . '/../includes/header.php';
 <div class="grid grid-2" style="margin-top:18px;">
     <div class="card">
         <h2>Profil Group</h2>
+        <?php if (!empty($g['logo']) && is_file(UPLOADS_PATH . '/logos/' . $g['logo'])): ?>
+            <p style="margin-bottom:10px;">
+                <img src="<?= e(UPLOADS_URL . '/logos/' . $g['logo']) ?>" alt="Logo <?= e($g['name'] ?? 'group') ?>"
+                     style="max-height:72px;max-width:100%;object-fit:contain;border-radius:8px;background:var(--surface-1);">
+            </p>
+        <?php endif; ?>
         <p><b><?= e($g['name'] ?? '-') ?></b></p>
         <p class="muted"><?= e($g['address'] ?? '-') ?></p>
         <p class="muted">Telp: <?= e($g['phone'] ?? '-') ?></p>

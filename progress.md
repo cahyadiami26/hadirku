@@ -125,6 +125,16 @@ menunggu konfirmasi.
 
 ---
 
+## ✅ Penambahan — Logo Group di Dashboard & Kop Cetak
+- [x] **Chip topbar** (semua halaman admin/karyawan): memakai **logo group** yang diupload di Seting Group (fallback: ikon domain bila belum ada).
+- [x] **Dashboard admin → kartu Profil Group**: logo group ditampilkan di atas nama group.
+- [x] **Kop laporan cetak** (`admin/print.php`): logo dari upload kini benar untuk kedua jalur — domPDF memakai path file lokal (chroot ROOT_PATH), **fallback cetak browser memakai URL** (sebelumnya `realpath()` → logo rusak di fallback).
+- [x] Template kop memakai placeholder `<!--LOGO_CELL-->` + injeksi logo per target output.
+
+**Status:** Selesai & di-push.
+
+---
+
 ## 🔧 Hotfix — Tombol Cetak PDF tidak berfungsi (walau domPDF diletakkan)
 - **Kegagalan umum yang kini ditangani** di `admin/print.php`:
   - hanya mengenal satu struktur folder domPDF → kini mendeteksi 3 kandidat loader (`autoload.inc.php`, `vendor/autoload.php`, `dompdf/autoload.inc.php`);

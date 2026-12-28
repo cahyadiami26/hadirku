@@ -30,10 +30,15 @@ $g = $data['group'];
 $t = $data['totals'];
 
 // ---------- Bangun HTML laporan (dipakai PDF & fallback) ----------
-$logoTag = '';
+// Logo group (upload admin di Seting Group):
+//   - domPDF memakai path FILE lokal (chroot = ROOT_PATH)
+//   - fallback cetak browser memakai URL (realpath bukan URL → tidak tampil di browser)
+$logoFile = null;
 if (!empty($g['logo']) && file_exists(UPLOADS_PATH . '/logos/' . $g['logo'])) {
-    $logoTag = '<img src="' . realpath(UPLOADS_PATH . '/logos/' . $g['logo']) . '" style="height:54px;">';
+    $logoFile = UPLOADS_PATH . '/logos/' . $g['logo'];
 }
+$logoPdfTag = $logoFile ? '<img src="' . realpath($logoFile) . '" style="height:54px;">' : '';
+$logoWebTag = $logoFile ? '<img src="' . e(UPLOADS_URL . '/logos/' . $g['logo']) . '" style="height:54px;">' : '';
 
 $rows = '';
 foreach ($data['rows'] as $r) {
@@ -66,7 +71,7 @@ $html = '
   .print-note{display:none;}
   @media print { .print-note{display:block;} }
 </style></head><body>
-  <div class="kop"><table><tr>' . ($logoTag ? '<td style="width:80px;">' . $logoTag . '</td>' : '') . '
+  <div class="kop"><table><tr><!--LOGO_CELL-->
     <td>
       <h2>' . e($g['name']) . '</h2>
       <p>' . e($g['address'] ?? '') . '</p>
@@ -81,6 +86,13 @@ $html = '
   </table>
   <p style="margin-top:24px;font-size:10px;color:#94a3b8;">Dokumen dicetak otomatis oleh HadirQu — Sistem Presensi Multi-Group.</p>
 </body></html>';
+
+// Sisipkan logo sesuai target output
+$injectLogo = function (string $tag) use ($html) {
+    return str_replace('<!--LOGO_CELL-->', $tag !== '' ? '<td style="width:80px;">' . $tag . '</td>' : '', $html);
+};
+$htmlPdf = $injectLogo($logoPdfTag);   // untuk domPDF
+$htmlWeb = $injectLogo($logoWebTag);   // untuk fallback cetak browser
 
 // ---------- Halaman diagnosa ----------
 if ($debug) {
@@ -146,7 +158,7 @@ if ($found) {
             'fontDir'         => is_dir($cacheDir) ? $cacheDir : sys_get_temp_dir(),
             'fontCache'       => is_dir($cacheDir) ? $cacheDir : sys_get_temp_dir(),
         ]);
-        $dompdf->loadHtml($html);
+        $dompdf->loadHtml($htmlPdf);
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
         $dompdf->stream('rekap_' . str_replace('-', '', $start) . '_' . str_replace('-', '', $end) . '.pdf', ['Attachment' => false]);
@@ -174,7 +186,7 @@ $fallback = str_replace(
     <script>
         window.onload = function () { setTimeout(function () { window.print(); }, 300); };
     </script></head>',
-    $html
+    $htmlWeb
 );
 $fallback = str_replace(
     '<body>',

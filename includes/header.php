@@ -76,11 +76,15 @@ $navSections = hq_nav_sections($u['type']);
 $active = $active ?? '';
 $pageTitle = $pageTitle ?? APP_NAME;
 
-// Nama group (untuk chip di topbar) & label peran
+// Nama + logo group (untuk chip di topbar) & label peran
 $groupName = '';
+$groupLogo = '';
 if ($u['type'] === 'admin' || $u['type'] === 'member') {
-    $gr = db_row("SELECT name FROM groups WHERE id = ?", 'i', [(int) $u['group_id']]);
+    $gr = db_row("SELECT name, logo FROM groups WHERE id = ?", 'i', [(int) $u['group_id']]);
     $groupName = $gr ? $gr['name'] : '';
+    if ($gr && !empty($gr['logo']) && is_file(UPLOADS_PATH . '/logos/' . $gr['logo'])) {
+        $groupLogo = UPLOADS_URL . '/logos/' . $gr['logo'];
+    }
 }
 $roleLabels = ['superadmin' => 'Superadmin', 'admin' => 'Admin Group', 'member' => 'Karyawan'];
 $roleLabel = $roleLabels[$u['type']] ?? ucfirst($u['type']);
@@ -156,7 +160,11 @@ if ($initials === '') $initials = 'HQ';
             <p class="page-title"><?= e($pageTitle) ?></p>
             <div class="topbar-right">
                 <div class="chip">
-                    <span class="ms" aria-hidden="true">domain</span>
+                    <?php if ($groupLogo !== ''): ?>
+                        <img class="chip-logo" src="<?= e($groupLogo) ?>" alt="Logo group">
+                    <?php else: ?>
+                        <span class="ms" aria-hidden="true">domain</span>
+                    <?php endif; ?>
                     <div>
                         <div class="chip-label"><?= e($groupName !== '' ? $groupName : APP_NAME) ?></div>
                         <div class="chip-sub"><span class="js-clock"><?= e(tgl_id(date('Y-m-d H:i:s'), false)) ?></span> · WIB</div>
